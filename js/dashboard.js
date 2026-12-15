@@ -1,5 +1,31 @@
 initPage();
 
+// Perbarui sapaan hero, tanggal WIB, dan tombol aksi cepat sesuai role
+(function initDashboardHeader() {
+  const user = getUser();
+  const heroGreeting = document.getElementById('hero-greeting');
+  if (heroGreeting && user && user.nama) {
+    heroGreeting.textContent = `Selamat datang, ${user.nama} 👋`;
+  }
+
+  const tanggalEl = document.getElementById('tanggal-hari-ini');
+  if (tanggalEl) {
+    tanggalEl.textContent = new Date().toLocaleDateString('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'Asia/Jakarta'
+    });
+  }
+
+  if (user && user.role === 'pimpinan') {
+    document.querySelectorAll('.quick-action-staff').forEach(el => {
+      el.style.display = 'none';
+    });
+  }
+})();
+
 let grafikInstance = null;
 
 // ==========================================
@@ -15,9 +41,11 @@ async function loadDashboard() {
     console.error('Error statistik:', err);
   }
 
-  await loadRekapShift();
-  await applyFilter();
-  await loadRekap();
+  await Promise.allSettled([
+    loadRekapShift(),
+    applyFilter(),
+    loadRekap()
+  ]);
 }
 
 // ==========================================
@@ -241,18 +269,36 @@ function renderTabelRekap(data) {
 // RENDER GRAFIK
 // ==========================================
 function renderGrafik(data, periode) {
+  const canvas = document.getElementById('grafikPendapatan');
+  const emptyState = document.getElementById('grafik-empty');
+  if (!canvas || typeof Chart === 'undefined') return;
+
+  const existingChart = Chart.getChart(canvas);
+  if (existingChart) {
+    existingChart.destroy();
+  }
+  if (grafikInstance) {
+    try { grafikInstance.destroy(); } catch (e) {}
+    grafikInstance = null;
+  }
+
   const grupData = {};
 
-  data.forEach(d => {
+  (data || []).forEach(d => {
+    if (!d.tanggal) return;
     const tgl = new Date(d.tanggal);
+    if (isNaN(tgl.getTime())) return;
+
     const wib = new Date(tgl.getTime() + (7 * 60 * 60 * 1000));
 
     let label;
     if (periode === 'harian') {
       label = String(wib.getUTCHours()).padStart(2, '0') + ':00';
     } else if (periode === 'mingguan') {
-      label = wib.toLocaleDateString('id-ID', {
-        weekday: 'short', day: '2-digit', month: 'short',
+      label = tgl.toLocaleDateString('id-ID', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
         timeZone: 'Asia/Jakarta'
       });
     } else {
@@ -260,17 +306,21 @@ function renderGrafik(data, periode) {
               String(wib.getUTCMonth() + 1).padStart(2, '0');
     }
 
-    grupData[label] = (grupData[label] || 0) + (d.jumlah || 0);
+    grupData[label] = (grupData[label] || 0) + (Number(d.jumlah) || 0);
   });
 
   const labels = Object.keys(grupData);
   const values = Object.values(grupData);
 
-  if (grafikInstance) {
-    grafikInstance.destroy();
+  if (labels.length === 0) {
+    if (emptyState) emptyState.style.display = 'flex';
+    return;
   }
 
-  const ctx = document.getElementById('grafikPendapatan').getContext('2d');
+  if (emptyState) emptyState.style.display = 'none';
+
+  const ctx = canvas.getContext('2d');
+
   grafikInstance = new Chart(ctx, {
     type: 'bar',
     data: {
@@ -278,26 +328,58 @@ function renderGrafik(data, periode) {
       datasets: [{
         label: 'Pendapatan (Rp)',
         data: values,
-        backgroundColor: 'rgba(37, 99, 235, 0.7)',
-        borderColor: 'rgba(37, 99, 235, 1)',
-        borderWidth: 1,
-        borderRadius: 6,
+        backgroundColor: context => {
+          const chart = context.chart;
+          const { ctx: chartCtx, chartArea } = chart;
+          if (!chartArea) return 'rgba(2, 132, 199, 0.85)';
+          const grad = chartCtx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+          grad.addColorStop(0, 'rgba(2, 132, 199, 0.92)');
+          grad.addColorStop(1, 'rgba(13, 148, 136, 0.38)');
+          return grad;
+        },
+        hoverBackgroundColor: 'rgba(2, 132, 199, 1)',
+        borderWidth: 0,
+        borderRadius: 8,
+        maxBarThickness: 46,
       }]
     },
     options: {
       responsive: true,
+      maintainAspectRatio: false,
       plugins: {
         legend: { display: false },
         tooltip: {
+          backgroundColor: '#0f172a',
+          titleFont: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '600' },
+          bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 13, weight: '700' },
+          padding: 12,
+          cornerRadius: 10,
+          displayColors: false,
           callbacks: {
-            label: ctx => formatRupiah(ctx.raw)
+            label: item => formatRupiah(item.raw || 0)
           }
         }
       },
       scales: {
+        x: {
+          border: { display: false },
+          grid: { display: false },
+          ticks: {
+            color: '#64748b',
+            font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 }
+          }
+        },
         y: {
           beginAtZero: true,
+          border: { display: false, dash: [4, 4] },
+          grid: {
+            color: '#eef2f7',
+            tickLength: 0
+          },
           ticks: {
+            precision: 0,
+            color: '#64748b',
+            font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 },
             callback: val => formatRupiah(val)
           }
         }

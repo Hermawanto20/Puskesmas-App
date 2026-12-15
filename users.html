@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manajemen User - UPTD Puskesmas Sukmajaya</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -14,8 +16,7 @@
     <div class="popup-icon">✅</div>
     <h3 class="popup-title">Berhasil!</h3>
     <p class="popup-msg" id="popup-msg">Berhasil!</p>
-    <button id="btn-popup-ok" onclick="tutupPopup()" class="btn-primary"
-      style="width: auto; padding: 10px 32px;">OK</button>
+    <button id="btn-popup-ok" onclick="tutupPopup()" class="btn btn-pkm-primary px-4">OK</button>
   </div>
 </div>
 
@@ -23,114 +24,188 @@
 <div id="popup-hapus" class="popup-overlay" style="display:none;">
   <div class="popup-box">
     <div class="popup-icon">🗑️</div>
-    <h3 class="popup-title" style="color:#dc2626;">Hapus User?</h3>
+    <h3 class="popup-title text-danger">Hapus User?</h3>
     <p class="popup-msg" id="popup-hapus-msg">Yakin ingin menghapus user ini?</p>
-    <div style="display:flex; gap:12px; justify-content:center;">
-      <button id="btn-hapus-ok" class="btn-primary"
-        style="width:auto; padding:10px 28px; background:#dc2626;">
-        🗑️ Hapus
+    <div class="d-flex gap-2 justify-content-center">
+      <button id="btn-hapus-ok" class="btn btn-danger px-4">
+        <i class="bi bi-trash me-1"></i>Hapus
       </button>
-      <button onclick="tutupPopupHapus()" class="btn-secondary"
-        style="padding:10px 28px;">
+      <button onclick="tutupPopupHapus()" class="btn btn-light border px-4">
         Batal
       </button>
     </div>
   </div>
 </div>
 
-<nav class="navbar">
-  <div class="nav-brand">
-    <img src="images/logo.png" alt="Logo">
-    UPTD Puskesmas Sukmajaya
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+    <div class="offcanvas-header d-lg-none border-bottom border-white border-opacity-10">
+      <div class="d-flex align-items-center gap-2">
+        <img src="images/logo.png" alt="Logo" width="34" height="34" class="bg-white rounded-3 p-1">
+        <span class="fw-bold text-white" id="sidebarMenuLabel">Puskesmas Sukmajaya</span>
+      </div>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="Tutup"></button>
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column p-0 h-100">
+      <a href="dashboard.html" class="sidebar-brand d-none d-lg-flex">
+        <img src="images/logo.png" alt="Logo UPTD Puskesmas Sukmajaya">
+        <div>
+          <div class="sidebar-brand-title">UPTD Puskesmas<br>Sukmajaya</div>
+          <div class="sidebar-brand-sub">Bekerja Sepenuh Hati</div>
+        </div>
+      </a>
+
+      <div class="sidebar-section-label">Menu Utama</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">
+          <i class="bi bi-grid-1x2-fill"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="surat-sehat.html" id="menu-surat-sehat" class="sidebar-link">
+          <i class="bi bi-file-earmark-medical-fill"></i>
+          <span>Surat Sehat</span>
+        </a>
+        <a href="surat-sakit.html" id="menu-surat-sakit" class="sidebar-link">
+          <i class="bi bi-clipboard2-pulse-fill"></i>
+          <span>Surat Sakit</span>
+        </a>
+        <a href="kwitansi.html" id="menu-kwitansi" class="sidebar-link">
+          <i class="bi bi-receipt-cutoff"></i>
+          <span>Kwitansi</span>
+        </a>
+        <a href="laporan.html" class="sidebar-link">
+          <i class="bi bi-bar-chart-line-fill"></i>
+          <span>Laporan</span>
+        </a>
+        <a href="users.html" id="menu-user" class="sidebar-link active">
+          <i class="bi bi-people-fill"></i>
+          <span>Manajemen Users</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-card">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-shield-check text-info"></i>
+            <span class="fw-semibold">Sistem Pendaftaran</span>
+          </div>
+          <div class="text-white-50" style="font-size: 0.72rem;">
+            Administrasi Surat &amp; Kasir Terpadu
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="app-main-wrapper d-flex flex-column min-vh-100">
+    <header class="app-topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-light border d-lg-none px-2 py-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Buka Menu">
+          <i class="bi bi-list fs-4"></i>
+        </button>
+        <div>
+          <h1 class="topbar-title">Manajemen User</h1>
+          <div class="topbar-subtitle d-none d-sm-block">Kelola akun admin, petugas, dan pimpinan</div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span id="nama-user" class="user-pill"></span>
+        <button onclick="logout()" class="btn-logout-modern">
+          <i class="bi bi-box-arrow-right"></i>
+          <span class="d-none d-sm-inline">Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <!-- FORM TAMBAH USER -->
+      <div class="modern-card mb-4">
+        <div class="modern-card-header">
+          <div class="d-flex align-items-center gap-2">
+            <span class="section-title-icon icon-soft-indigo"><i class="bi bi-person-plus-fill"></i></span>
+            <div>
+              <h2 class="mb-0 fs-6 fw-bold">Tambah / Edit User</h2>
+              <div class="text-muted" style="font-size: 0.76rem;">Kolom bertanda * wajib diisi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modern-card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="nama" class="form-label">Nama Lengkap *</label>
+              <input type="text" id="nama" class="form-control" placeholder="Nama lengkap">
+            </div>
+            <div class="col-md-6">
+              <label for="username-baru" class="form-label">Username *</label>
+              <input type="text" id="username-baru" class="form-control" placeholder="Username untuk login">
+            </div>
+
+            <div class="col-sm-6 col-xl-4">
+              <label for="password-baru" class="form-label">Password *</label>
+              <input type="password" id="password-baru" class="form-control" placeholder="Password">
+            </div>
+            <div class="col-sm-6 col-xl-4">
+              <label for="role" class="form-label">Role *</label>
+              <select id="role" class="form-select">
+                <option value="petugas">Petugas</option>
+                <option value="admin">Admin</option>
+                <option value="pimpinan">Pimpinan</option>
+              </select>
+            </div>
+            <div class="col-12 col-xl-4">
+              <label for="nama-dokter-user" class="form-label">Nama Dokter (opsional)</label>
+              <input type="text" id="nama-dokter-user" class="form-control" placeholder="Kosongkan jika bukan dokter">
+            </div>
+          </div>
+
+          <div class="form-actions-bar">
+            <button onclick="resetFormUser()" class="btn btn-outline-secondary px-4">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+            </button>
+            <button id="btn-simpan" onclick="simpanUser()" class="btn btn-pkm-primary px-4">
+              <i class="bi bi-save me-1"></i>Simpan User
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABEL USER -->
+      <div class="modern-card">
+        <div class="modern-card-header">
+          <div class="d-flex align-items-center gap-2">
+            <span class="section-title-icon icon-soft-blue"><i class="bi bi-people-fill"></i></span>
+            <div>
+              <h2 class="mb-0 fs-6 fw-bold">Daftar User</h2>
+              <div class="text-muted" style="font-size: 0.76rem;">Seluruh akun terdaftar pada sistem</div>
+            </div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="table table-hover modern-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Dibuat</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-users"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
   </div>
-<div class="nav-menu">
-  <a href="dashboard.html">Dashboard</a>
-  <a href="surat-sehat.html" id="menu-surat-sehat">Surat Sehat</a>
-  <a href="surat-sakit.html" id="menu-surat-sakit">Surat Sakit</a>
-  <a href="kwitansi.html" id="menu-kwitansi">Kwitansi</a>
-  <a href="laporan.html">Laporan</a>
-  <a href="users.html" id="menu-user">👥 Users</a>
-  <span id="nama-user" class="nama-user"></span>
-  <button onclick="logout()" class="btn-logout">Logout</button>
 </div>
-</nav>
 
-<div class="container">
-  <h1>👥 Manajemen User</h1>
-  <p class="subtitle">Kelola akun admin dan petugas</p>
-
-  <!-- FORM TAMBAH USER -->
-  <div class="form-card" style="margin-bottom: 24px;">
-    <h2 style="margin-bottom: 16px;">➕ Tambah User Baru</h2>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label>Nama Lengkap *</label>
-        <input type="text" id="nama" placeholder="Nama lengkap">
-      </div>
-      <div class="form-group">
-        <label>Username *</label>
-        <input type="text" id="username-baru" placeholder="Username untuk login">
-      </div>
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label>Password *</label>
-        <input type="password" id="password-baru" placeholder="Password">
-      </div>
-      <div class="form-group">
-        <label>Role *</label>
-        <select id="role">
-         <option value="petugas">Petugas</option>
-         <option value="admin">Admin</option>
-         <option value="pimpinan">Pimpinan</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="form-row">
-  <div class="form-group">
-    <label>Nama Dokter (opsional)</label>
-    <input type="text" id="nama-dokter-user" 
-      placeholder="Kosongkan jika bukan dokter">
-  </div>
-  </div>
-
-    <div class="btn-group">
-      <button id="btn-simpan" onclick="simpanUser()" class="btn-primary"
-        style="width: auto; padding: 10px 24px;">
-        💾 Simpan User
-      </button>
-      <button onclick="resetFormUser()" class="btn-secondary"
-        style="padding: 10px 24px;">
-        🔄 Reset
-      </button>
-    </div>
-  </div>
-
-  <!-- TABEL USER -->
-  <div class="table-box">
-    <h2>Daftar User</h2>
-    <div class="table-responsive">
-      <table>
-        <thead>
-          <tr>
-            <th>No</th>
-            <th>Nama</th>
-            <th>Username</th>
-            <th>Role</th>
-            <th>Dibuat</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="tabel-users"></tbody>
-      </table>
-    </div>
-  </div>
-
-</div>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js"></script>
 <script src="js/app.js"></script>

@@ -4,239 +4,505 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard - UPTD Puskesmas Sukmajaya</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="dashboard-page">
 
-<!-- NAVBAR -->
-<nav class="navbar">
-  <div class="nav-brand">
-    <img src="images/logo.png" alt="Logo">
-    UPTD Puskesmas Sukmajaya
-  </div>
-  <div class="nav-menu">
-    <a href="dashboard.html">Dashboard</a>
-    <a href="surat-sehat.html" id="menu-surat-sehat">Surat Sehat</a>
-    <a href="surat-sakit.html" id="menu-surat-sakit">Surat Sakit</a>
-    <a href="kwitansi.html" id="menu-kwitansi">Kwitansi</a>
-    <a href="laporan.html">Laporan</a>
-    <a href="users.html" id="menu-user">👥 Users</a>
-    <span id="nama-user" class="nama-user"></span>
-    <button onclick="logout()" class="btn-logout">Logout</button>
-  </div>
-</nav>
+<div class="app-shell">
+  <!-- SIDEBAR (Desktop Fixed / Mobile Offcanvas) -->
+  <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+    <div class="offcanvas-header d-lg-none border-bottom border-white border-opacity-10">
+      <div class="d-flex align-items-center gap-2">
+        <img src="images/logo.png" alt="Logo" width="34" height="34" class="bg-white rounded-3 p-1">
+        <span class="fw-bold text-white" id="sidebarMenuLabel">Puskesmas Sukmajaya</span>
+      </div>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="Tutup"></button>
+    </div>
 
-<div class="container">
-  <h1>Dashboard</h1>
-  <p class="subtitle">Selamat datang, Admin 👋</p>
+    <div class="offcanvas-body d-flex flex-column p-0 h-100">
+      <a href="dashboard.html" class="sidebar-brand d-none d-lg-flex">
+        <img src="images/logo.png" alt="Logo UPTD Puskesmas Sukmajaya">
+        <div>
+          <div class="sidebar-brand-title">UPTD Puskesmas<br>Sukmajaya</div>
+          <div class="sidebar-brand-sub">Bekerja Sepenuh Hati</div>
+        </div>
+      </a>
 
-  <!-- STATISTIK DOKUMEN BULAN INI -->
-  <h2 style="margin-bottom: 16px; color: #1e293b;">📋 Statistik Dokumen Bulan Ini</h2>
-  <div class="card-grid" style="margin-bottom: 32px;">
-    <div class="card blue">
-      <div class="card-icon">📄</div>
-      <div class="card-info">
-        <h3 id="total-ss">0</h3>
-        <p>Surat Sehat Bulan Ini</p>
+      <div class="sidebar-section-label">Menu Utama</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link active">
+          <i class="bi bi-grid-1x2-fill"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="surat-sehat.html" id="menu-surat-sehat" class="sidebar-link">
+          <i class="bi bi-file-earmark-medical-fill"></i>
+          <span>Surat Sehat</span>
+        </a>
+        <a href="surat-sakit.html" id="menu-surat-sakit" class="sidebar-link">
+          <i class="bi bi-clipboard2-pulse-fill"></i>
+          <span>Surat Sakit</span>
+        </a>
+        <a href="kwitansi.html" id="menu-kwitansi" class="sidebar-link">
+          <i class="bi bi-receipt-cutoff"></i>
+          <span>Kwitansi</span>
+        </a>
+        <a href="laporan.html" class="sidebar-link">
+          <i class="bi bi-bar-chart-line-fill"></i>
+          <span>Laporan</span>
+        </a>
+        <a href="users.html" id="menu-user" class="sidebar-link">
+          <i class="bi bi-people-fill"></i>
+          <span>Manajemen Users</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-card">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-shield-check text-info"></i>
+            <span class="fw-semibold">Sistem Pendaftaran</span>
+          </div>
+          <div class="text-white-50" style="font-size: 0.72rem;">
+            Administrasi Surat &amp; Kasir Terpadu
+          </div>
+        </div>
       </div>
     </div>
-    <div class="card red">
-      <div class="card-icon">🤒</div>
-      <div class="card-info">
-        <h3 id="total-sk">0</h3>
-        <p>Surat Sakit Bulan Ini</p>
-      </div>
-    </div>
-    <div class="card green">
-      <div class="card-icon">🧾</div>
-      <div class="card-info">
-        <h3 id="total-kw">0</h3>
-        <p>Kwitansi Bulan Ini</p>
-      </div>
-    </div>
-  </div>
+  </aside>
 
-  <!-- REKAP SHIFT HARIAN -->
-  <h2 style="margin-bottom: 16px; color: #1e293b;">🕐 Rekap Pendapatan Per Shift Hari Ini</h2>
-  <div class="card-grid" style="margin-bottom: 32px;">
-    <div class="card" style="border-color: #f59e0b;">
-      <div class="card-icon">🌅</div>
-      <div class="card-info">
-        <h3 id="shift-pagi">Rp 0</h3>
-        <p>Shift Pagi (00:00 - 13:59)</p>
-        <small id="shift-pagi-jumlah" style="color:#64748b;">0 transaksi</small>
-      </div>
-    </div>
-    <div class="card" style="border-color: #f97316;">
-      <div class="card-icon">🌇</div>
-      <div class="card-info">
-        <h3 id="shift-sore">Rp 0</h3>
-        <p>Shift Sore (14:00 - 21:00)</p>
-        <small id="shift-sore-jumlah" style="color:#64748b;">0 transaksi</small>
-      </div>
-    </div>
-    <div class="card" style="border-color: #6366f1;">
-      <div class="card-icon">🌙</div>
-      <div class="card-info">
-        <h3 id="shift-malam">Rp 0</h3>
-        <p>Shift Malam (21:01 - 23:59)</p>
-        <small id="shift-malam-jumlah" style="color:#64748b;">0 transaksi</small>
-      </div>
-    </div>
-  </div>
-
-  <!-- REKAP KEUANGAN -->
-  <h2 style="margin-bottom: 16px; color: #1e293b;">💰 Rekap Keuangan</h2>
-
-  <!-- FILTER REKAP -->
-  <div class="filter-area" style="margin-bottom: 20px;">
-    <div class="filter-group">
-      <label>Periode</label>
-      <select id="filter-rekap" onchange="loadRekap()">
-        <option value="harian">Harian (Hari Ini)</option>
-        <option value="mingguan">Mingguan (7 Hari)</option>
-        <option value="bulanan" selected>Bulanan (Bulan Ini)</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- KARTU REKAP -->
-  <div class="card-grid" style="margin-bottom: 24px;">
-    <div class="card green">
-      <div class="card-icon">💵</div>
-      <div class="card-info">
-        <h3 id="rekap-total">Rp 0</h3>
-        <p id="rekap-label">Total Pendapatan</p>
-      </div>
-    </div>
-    <div class="card blue">
-      <div class="card-icon">🧾</div>
-      <div class="card-info">
-        <h3 id="rekap-jumlah">0</h3>
-        <p>Jumlah Transaksi</p>
-      </div>
-    </div>
-    <div class="card" style="border-color: #f59e0b;">
-      <div class="card-icon">📊</div>
-      <div class="card-info">
-        <h3 id="rekap-rata">Rp 0</h3>
-        <p>Rata-rata per Transaksi</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- GRAFIK -->
-  <div class="table-box" style="margin-bottom: 24px;">
-    <h2>📈 Grafik Pendapatan</h2>
-    <canvas id="grafikPendapatan" height="100"></canvas>
-  </div>
-
-  <!-- DETAIL TRANSAKSI -->
-  <div class="table-box" style="margin-bottom: 24px;">
-    <h2>🧾 Detail Transaksi</h2>
-    <div class="table-responsive">
-      <table>
-        <thead>
-          <tr>
-            <th>No</th>
-            <th>Nomor</th>
-            <th>Nama</th>
-            <th>Layanan</th>
-            <th>Jumlah</th>
-            <th>Metode</th>
-            <th>Petugas</th>
-            <th>Posisi</th>
-            <th>Tanggal</th>
-          </tr>
-        </thead>
-        <tbody id="tabel-rekap"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- TABEL DATA TERBARU -->
-  <div class="table-box">
-    <h2>Data Terbaru</h2>
-
-    <!-- FILTER -->
-    <div class="filter-area" style="margin-bottom: 20px;">
-      <div class="filter-group">
-        <label>Bulan</label>
-        <select id="filter-bulan">
-          <option value="01">Januari</option>
-          <option value="02">Februari</option>
-          <option value="03">Maret</option>
-          <option value="04">April</option>
-          <option value="05">Mei</option>
-          <option value="06">Juni</option>
-          <option value="07">Juli</option>
-          <option value="08">Agustus</option>
-          <option value="09">September</option>
-          <option value="10">Oktober</option>
-          <option value="11">November</option>
-          <option value="12">Desember</option>
-        </select>
-      </div>
-      <div class="filter-group">
-        <label>Tahun</label>
-        <select id="filter-tahun">
-          <option value="2024">2024</option>
-          <option value="2025">2025</option>
-          <option value="2026">2026</option>
-        </select>
-      </div>
-      <div class="filter-group">
-        <label>Jenis</label>
-        <select id="filter-jenis">
-          <option value="semua">Semua</option>
-          <option value="surat_sehat">Surat Sehat</option>
-          <option value="surat_sakit">Surat Sakit</option>
-          <option value="kwitansi">Kwitansi</option>
-        </select>
-      </div>
-      <div class="filter-group">
-        <label>Nama Pasien</label>
-        <input type="text" id="filter-nama" placeholder="Cari nama...">
-      </div>
-      <div class="filter-group" style="align-self: flex-end;">
-        <button onclick="applyFilter()" class="btn-primary"
-          style="padding: 10px 20px; width: auto;">
-          🔍 Cari
+  <!-- MAIN WRAPPER -->
+  <div class="app-main-wrapper d-flex flex-column min-vh-100">
+    <!-- TOPBAR -->
+    <header class="app-topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-light border d-lg-none px-2 py-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Buka Menu">
+          <i class="bi bi-list fs-4"></i>
         </button>
-        <button onclick="resetFilter()" class="btn-secondary"
-          style="padding: 10px 20px; margin-left: 8px;">
-          🔄 Reset
+        <div>
+          <h1 class="topbar-title">Dashboard</h1>
+          <div class="topbar-subtitle d-none d-sm-block" id="tanggal-hari-ini">Ringkasan operasional hari ini</div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span id="nama-user" class="user-pill"></span>
+        <button onclick="logout()" class="btn-logout-modern">
+          <i class="bi bi-box-arrow-right"></i>
+          <span class="d-none d-sm-inline">Logout</span>
         </button>
       </div>
-    </div>
+    </header>
 
-    <div class="table-responsive">
-      <table>
-        <thead>
-          <tr>
-            <th>Nomor</th>
-            <th>Nama</th>
-            <th>Jenis</th>
-            <th>Tanggal</th>
-          </tr>
-        </thead>
-        <tbody id="tabel-data">
-          <tr>
-            <td colspan="4" style="text-align:center; color:#999;">
-              Pilih filter dan klik 🔍 Cari untuk menampilkan data
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <!-- CONTENT -->
+    <main class="app-content">
+      <!-- HERO BANNER -->
+      <section class="dashboard-hero mb-3">
+        <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+          <div class="col-lg-7">
+            <div class="hero-badge">
+              <i class="bi bi-hospital"></i>
+              <span>UPTD Puskesmas Sukmajaya</span>
+            </div>
+            <h2 class="fw-bold mb-1 fs-4" id="hero-greeting">Selamat datang, Admin 👋</h2>
+            <p class="mb-0 text-white-50" style="font-size: 0.84rem;">
+              Pantau statistik dokumen, pendapatan per shift, dan rekap keuangan secara real-time.
+            </p>
+          </div>
+          <div class="col-lg-5 d-flex flex-wrap gap-2 justify-content-lg-end" id="hero-quick-actions">
+            <a href="surat-sehat.html" class="hero-quick-btn quick-action-staff">
+              <i class="bi bi-plus-circle"></i> Surat Sehat
+            </a>
+            <a href="surat-sakit.html" class="hero-quick-btn quick-action-staff">
+              <i class="bi bi-plus-circle"></i> Surat Sakit
+            </a>
+            <a href="kwitansi.html" class="hero-quick-btn quick-action-staff">
+              <i class="bi bi-receipt"></i> Kwitansi
+            </a>
+            <a href="laporan.html" class="hero-quick-btn">
+              <i class="bi bi-file-earmark-spreadsheet"></i> Laporan
+            </a>
+          </div>
+        </div>
+      </section>
 
-    <div id="info-total" style="margin-top: 12px; color: #64748b; font-size: 13px;"></div>
+      <!-- BARIS KPI: 2 KONTAINER TERPISAH BERDAMPINGAN -->
+      <div class="row g-3 mb-3">
+        <!-- KONTAINER 1: STATISTIK DOKUMEN BULAN INI -->
+        <div class="col-xl-6">
+          <div class="modern-card h-100 d-flex flex-column">
+            <div class="modern-card-header">
+              <h2 class="section-title">
+                <span class="section-title-icon icon-soft-blue"><i class="bi bi-folder2-open"></i></span>
+                Statistik Dokumen Bulan Ini
+              </h2>
+              <span class="badge bg-light text-secondary border px-2 py-1">
+                <i class="bi bi-calendar3 me-1"></i>Periode Berjalan
+              </span>
+            </div>
+
+            <div class="modern-card-body kpi-group-body flex-grow-1 d-flex flex-column justify-content-center">
+              <div class="row g-2 g-md-3 flex-grow-1">
+                <div class="col-md-4">
+                  <div class="stat-card accent-blue">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                      <div>
+                        <p class="stat-label mt-0 mb-1">Surat Sehat</p>
+                        <h3 class="stat-value" id="total-ss">0</h3>
+                      </div>
+                      <div class="stat-icon icon-soft-blue">
+                        <i class="bi bi-file-earmark-medical-fill"></i>
+                      </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between" style="font-size: 0.72rem;">
+                      <span class="text-muted">Bulan ini</span>
+                      <span class="text-primary fw-semibold"><i class="bi bi-check2-circle me-1"></i>Aktif</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="stat-card accent-red">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                      <div>
+                        <p class="stat-label mt-0 mb-1">Surat Sakit</p>
+                        <h3 class="stat-value" id="total-sk">0</h3>
+                      </div>
+                      <div class="stat-icon icon-soft-red">
+                        <i class="bi bi-clipboard2-pulse-fill"></i>
+                      </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between" style="font-size: 0.72rem;">
+                      <span class="text-muted">Bulan ini</span>
+                      <span class="text-danger fw-semibold"><i class="bi bi-heart-pulse me-1"></i>Medis</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="stat-card accent-green">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                      <div>
+                        <p class="stat-label mt-0 mb-1">Kwitansi</p>
+                        <h3 class="stat-value" id="total-kw">0</h3>
+                      </div>
+                      <div class="stat-icon icon-soft-green">
+                        <i class="bi bi-receipt-cutoff"></i>
+                      </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between" style="font-size: 0.72rem;">
+                      <span class="text-muted">Bulan ini</span>
+                      <span class="text-success fw-semibold"><i class="bi bi-cash-coin me-1"></i>Kasir</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KONTAINER 2: REKAP PENDAPATAN PER SHIFT HARI INI -->
+        <div class="col-xl-6">
+          <div class="modern-card h-100 d-flex flex-column">
+            <div class="modern-card-header">
+              <h2 class="section-title">
+                <span class="section-title-icon icon-soft-amber"><i class="bi bi-clock-history"></i></span>
+                Rekap Pendapatan Per Shift Hari Ini
+              </h2>
+              <span class="badge bg-light text-secondary border px-2 py-1">
+                <i class="bi bi-broadcast me-1 text-success"></i>WIB (Hari Ini)
+              </span>
+            </div>
+
+            <div class="modern-card-body kpi-group-body flex-grow-1 d-flex flex-column justify-content-center">
+              <div class="row g-2 g-md-3 flex-grow-1">
+                <div class="col-md-4">
+                  <div class="stat-card accent-amber">
+                    <div class="d-flex align-items-start justify-content-between gap-2">
+                      <div class="min-w-0">
+                        <span class="shift-time-pill mb-1"><i class="bi bi-clock"></i>00:00-13:59</span>
+                        <h3 class="stat-value stat-value-currency text-truncate" id="shift-pagi">Rp 0</h3>
+                        <p class="stat-label">Shift Pagi</p>
+                      </div>
+                      <div class="stat-icon icon-soft-amber">
+                        <i class="bi bi-sunrise-fill"></i>
+                      </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between">
+                      <span class="text-muted" style="font-size: 0.72rem;">Transaksi</span>
+                      <span class="badge bg-warning-subtle text-warning-emphasis" id="shift-pagi-jumlah">0 transaksi</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="stat-card accent-orange">
+                    <div class="d-flex align-items-start justify-content-between gap-2">
+                      <div class="min-w-0">
+                        <span class="shift-time-pill mb-1"><i class="bi bi-clock"></i>14:00-21:00</span>
+                        <h3 class="stat-value stat-value-currency text-truncate" id="shift-sore">Rp 0</h3>
+                        <p class="stat-label">Shift Sore</p>
+                      </div>
+                      <div class="stat-icon icon-soft-orange">
+                        <i class="bi bi-sunset-fill"></i>
+                      </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between">
+                      <span class="text-muted" style="font-size: 0.72rem;">Transaksi</span>
+                      <span class="badge" style="background:#ffedd5; color:#c2410c;" id="shift-sore-jumlah">0 transaksi</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="stat-card accent-indigo">
+                    <div class="d-flex align-items-start justify-content-between gap-2">
+                      <div class="min-w-0">
+                        <span class="shift-time-pill mb-1"><i class="bi bi-clock"></i>21:01-23:59</span>
+                        <h3 class="stat-value stat-value-currency text-truncate" id="shift-malam">Rp 0</h3>
+                        <p class="stat-label">Shift Malam</p>
+                      </div>
+                      <div class="stat-icon icon-soft-indigo">
+                        <i class="bi bi-moon-stars-fill"></i>
+                      </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between">
+                      <span class="text-muted" style="font-size: 0.72rem;">Transaksi</span>
+                      <span class="badge" style="background:#e0e7ff; color:#4338ca;" id="shift-malam-jumlah">0 transaksi</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REKAP KEUANGAN + GRAFIK & DETAIL TRANSAKSI -->
+      <section class="mb-3">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="section-title-icon icon-soft-green"><i class="bi bi-cash-stack"></i></span>
+            Rekap Keuangan
+          </h2>
+
+          <div class="d-flex align-items-center gap-2">
+            <label for="filter-rekap" class="form-label mb-0 text-muted text-nowrap">Periode:</label>
+            <select id="filter-rekap" class="form-select form-select-sm bg-white shadow-sm" style="min-width: 195px;" onchange="loadRekap()">
+              <option value="harian">Harian (Hari Ini)</option>
+              <option value="mingguan">Mingguan (7 Hari)</option>
+              <option value="bulanan" selected>Bulanan (Bulan Ini)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KARTU REKAP KEUANGAN -->
+        <div class="row g-2 g-md-3 mb-3">
+          <div class="col-md-4">
+            <div class="stat-card accent-green">
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <div>
+                  <p class="stat-label mt-0 mb-1" id="rekap-label">Total Pendapatan</p>
+                  <h3 class="stat-value stat-value-currency text-success" id="rekap-total">Rp 0</h3>
+                </div>
+                <div class="stat-icon icon-soft-green">
+                  <i class="bi bi-wallet2"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="stat-card accent-blue">
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <div>
+                  <p class="stat-label mt-0 mb-1">Jumlah Transaksi</p>
+                  <h3 class="stat-value" id="rekap-jumlah">0</h3>
+                </div>
+                <div class="stat-icon icon-soft-blue">
+                  <i class="bi bi-bag-check-fill"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="stat-card accent-amber">
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <div>
+                  <p class="stat-label mt-0 mb-1">Rata-rata per Transaksi</p>
+                  <h3 class="stat-value stat-value-currency" id="rekap-rata">Rp 0</h3>
+                </div>
+                <div class="stat-icon icon-soft-amber">
+                  <i class="bi bi-graph-up-arrow"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GRAFIK & DETAIL TRANSAKSI BERDAMPINGAN -->
+        <div class="row g-3">
+          <div class="col-xl-5">
+            <div class="modern-card h-100 d-flex flex-column">
+              <div class="modern-card-header">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="section-title-icon icon-soft-teal"><i class="bi bi-bar-chart-fill"></i></span>
+                  <div>
+                    <h3 class="mb-0 fs-6 fw-bold">Grafik Pendapatan</h3>
+                    <div class="text-muted" style="font-size: 0.74rem;">Tren pemasukan periode terpilih</div>
+                  </div>
+                </div>
+              </div>
+              <div class="modern-card-body flex-grow-1 d-flex align-items-center">
+                <div class="chart-wrapper">
+                  <canvas id="grafikPendapatan"></canvas>
+                  <div id="grafik-empty" class="chart-empty-state">
+                    <i class="bi bi-bar-chart"></i>
+                    <div class="fw-semibold text-dark">Belum ada data pendapatan</div>
+                    <small>Grafik akan tampil otomatis saat terdapat transaksi pada periode ini.</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-xl-7">
+            <div class="modern-card h-100 d-flex flex-column">
+              <div class="modern-card-header">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="section-title-icon icon-soft-green"><i class="bi bi-list-check"></i></span>
+                  <div>
+                    <h3 class="mb-0 fs-6 fw-bold">Detail Transaksi</h3>
+                    <div class="text-muted" style="font-size: 0.74rem;">Rincian kwitansi pembayaran pada periode aktif</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-scroll rekap-table-scroll flex-grow-1">
+                <table class="table table-hover modern-table">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>Nomor</th>
+                      <th>Nama</th>
+                      <th>Layanan</th>
+                      <th>Jumlah</th>
+                      <th>Metode</th>
+                      <th>Petugas</th>
+                      <th>Posisi</th>
+                      <th>Tanggal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabel-rekap"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DATA TERBARU -->
+      <section>
+        <div class="modern-card">
+          <div class="modern-card-header">
+            <div class="d-flex align-items-center gap-2">
+              <span class="section-title-icon icon-soft-blue"><i class="bi bi-files"></i></span>
+              <div>
+                <h3 class="mb-0 fs-6 fw-bold">Data Dokumen Terbaru</h3>
+                <div class="text-muted" style="font-size: 0.74rem;">Filter dan telusuri surat sehat, surat sakit, maupun kwitansi</div>
+              </div>
+            </div>
+            <div id="info-total" class="badge bg-light text-secondary border px-3 py-2"></div>
+          </div>
+
+          <!-- FILTER BAR -->
+          <div class="filter-strip">
+            <div class="row g-2 align-items-end">
+              <div class="col-6 col-sm-4 col-xl-2">
+                <label for="filter-bulan" class="form-label">Bulan</label>
+                <select id="filter-bulan" class="form-select">
+                  <option value="01">Januari</option>
+                  <option value="02">Februari</option>
+                  <option value="03">Maret</option>
+                  <option value="04">April</option>
+                  <option value="05">Mei</option>
+                  <option value="06">Juni</option>
+                  <option value="07">Juli</option>
+                  <option value="08">Agustus</option>
+                  <option value="09">September</option>
+                  <option value="10">Oktober</option>
+                  <option value="11">November</option>
+                  <option value="12">Desember</option>
+                </select>
+              </div>
+
+              <div class="col-6 col-sm-4 col-xl-2">
+                <label for="filter-tahun" class="form-label">Tahun</label>
+                <select id="filter-tahun" class="form-select">
+                  <option value="2024">2024</option>
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-sm-4 col-xl-2">
+                <label for="filter-jenis" class="form-label">Jenis</label>
+                <select id="filter-jenis" class="form-select">
+                  <option value="semua">Semua</option>
+                  <option value="surat_sehat">Surat Sehat</option>
+                  <option value="surat_sakit">Surat Sakit</option>
+                  <option value="kwitansi">Kwitansi</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-7 col-xl-3">
+                <label for="filter-nama" class="form-label">Nama Pasien</label>
+                <div class="input-group">
+                  <span class="input-group-text border-end-0"><i class="bi bi-search"></i></span>
+                  <input type="text" id="filter-nama" class="form-control border-start-0 ps-1" placeholder="Cari nama pasien...">
+                </div>
+              </div>
+
+              <div class="col-12 col-md-5 col-xl-3 d-flex gap-2">
+                <button onclick="applyFilter()" class="btn btn-pkm-primary flex-grow-1">
+                  <i class="bi bi-search me-1"></i>Cari
+                </button>
+                <button onclick="resetFilter()" class="btn btn-outline-secondary">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-scroll latest-table-scroll">
+            <table class="table table-hover modern-table">
+              <thead>
+                <tr>
+                  <th>Nomor</th>
+                  <th>Nama</th>
+                  <th>Jenis</th>
+                  <th>Tanggal</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-data">
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-4">
+                    Pilih filter dan klik Cari untuk menampilkan data
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
-
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="js/supabase.js"></script>
 <script src="js/app.js"></script>
 <script src="js/nomor.js"></script>

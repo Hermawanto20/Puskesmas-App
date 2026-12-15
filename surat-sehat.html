@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Surat Sehat - Sistem Klinik</title>
+  <title>Surat Sehat - UPTD Puskesmas Sukmajaya</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="compact-page">
+
 <!-- POPUP SUKSES -->
 <div id="popup-sukses" class="popup-overlay" style="display:none;">
   <div class="popup-box">
     <div class="popup-icon">✅</div>
     <h3 class="popup-title">Berhasil!</h3>
     <p class="popup-msg" id="popup-msg">Data berhasil disimpan!</p>
-    <button id="btn-popup-ok" onclick="tutupPopup()" class="btn-primary" 
-     style="width: auto; padding: 10px 32px;">OK</button>
+    <button id="btn-popup-ok" onclick="tutupPopup()" class="btn btn-pkm-primary px-4">OK</button>
   </div>
 </div>
 
@@ -22,137 +24,231 @@
 <div id="popup-hapus" class="popup-overlay" style="display:none;">
   <div class="popup-box">
     <div class="popup-icon">🗑️</div>
-    <h3 class="popup-title" style="color:#dc2626;">Hapus Data?</h3>
+    <h3 class="popup-title text-danger">Hapus Data?</h3>
     <p class="popup-msg" id="popup-hapus-msg">Yakin ingin menghapus data ini?</p>
-    <div style="display:flex; gap:12px; justify-content:center;">
-      <button id="btn-hapus-ok" class="btn-primary" 
-        style="width:auto; padding:10px 28px; background:#dc2626;">
-        🗑️ Hapus
+    <div class="d-flex gap-2 justify-content-center">
+      <button id="btn-hapus-ok" class="btn btn-danger px-4">
+        <i class="bi bi-trash me-1"></i>Hapus
       </button>
-      <button onclick="tutupPopupHapus()" class="btn-secondary" 
-        style="padding:10px 28px;">
+      <button onclick="tutupPopupHapus()" class="btn btn-light border px-4">
         Batal
       </button>
     </div>
   </div>
 </div>
 
-  <nav class="navbar">
-    <div class="nav-brand">
-  <img src="images/logo.png" alt="Logo">
-  UPTD Puskesmas Sukmajaya
-</div>
-<div class="nav-menu">
-  <a href="dashboard.html">Dashboard</a>
-  <a href="surat-sehat.html" id="menu-surat-sehat">Surat Sehat</a>
-  <a href="surat-sakit.html" id="menu-surat-sakit">Surat Sakit</a>
-  <a href="kwitansi.html" id="menu-kwitansi">Kwitansi</a>
-  <a href="laporan.html">Laporan</a>
-  <a href="users.html" id="menu-user">👥 Users</a>
-  <span id="nama-user" class="nama-user"></span>
-  <button onclick="logout()" class="btn-logout">Logout</button>
-</div>
-  </nav>
-
-  <div class="container">
-    <h1>📄 Pendaftaran Surat Sehat</h1>
-    <p class="subtitle">Isi data pasien untuk membuat surat sehat</p>
-
-    <div class="form-card">
-      <!-- NOMOR OTOMATIS -->
-      <div class="nomor-box">
-        <span>Nomor Surat:</span>
-        <strong id="preview-nomor">SS-2025-06-0001</strong>
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+    <div class="offcanvas-header d-lg-none border-bottom border-white border-opacity-10">
+      <div class="d-flex align-items-center gap-2">
+        <img src="images/logo.png" alt="Logo" width="34" height="34" class="bg-white rounded-3 p-1">
+        <span class="fw-bold text-white" id="sidebarMenuLabel">Puskesmas Sukmajaya</span>
       </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Nama Lengkap *</label>
-          <input type="text" id="nama" placeholder="Nama pasien">
-        </div>
-        <div class="form-group">
-          <label>NIK / No. KTP *</label>
-          <input type="text" id="nik" placeholder="16 digit NIK">
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Tanggal Lahir</label>
-          <input type="date" id="tgl-lahir">
-        </div>
-        <div class="form-group">
-          <label>Jenis Kelamin</label>
-          <select id="jk">
-            <option value="">-- Pilih --</option>
-            <option value="Laki-laki">Laki-laki</option>
-            <option value="Perempuan">Perempuan</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Alamat</label>
-        <textarea id="alamat" placeholder="Alamat lengkap pasien" rows="2"></textarea>
-      </div>
-
-      <div class="form-group">
-        <label>Keperluan Surat</label>
-        <input type="text" id="keperluan" placeholder="Contoh: Melamar kerja, keperluan sekolah, dll">
-      </div>
-
-      <div class="form-group">
-        <label>Tanggal Periksa</label>
-        <input type="date" id="tgl-periksa">
-      </div>
-
-      <div class="form-group">
-       <label>Nama Dokter</label>
-       <select id="dokter">
-       <option value="">-- Pilih Dokter --</option>
-       </select>
-      </div>
-
-      <div class="form-group">
-        <label>Keterangan Tambahan</label>
-        <textarea id="keterangan" placeholder="Opsional" rows="2"></textarea>
-      </div>
-
-      <div class="btn-group">
-        <button id="btn-simpan" onclick="simpanSuratSehat()" class="btn-primary">💾 Simpan & Cetak</button>
-        <button onclick="resetForm()" class="btn-secondary">🔄 Reset</button>
-      </div>
-
-      <p id="pesan-sukses" class="pesan-sukses" style="display:none;">
-        ✅ Data berhasil disimpan!
-      </p>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="Tutup"></button>
     </div>
 
-    <!-- TABEL RIWAYAT -->
-    <div class="table-box" style="margin-top: 32px;">
-  <h2>Riwayat Surat Sehat</h2>
+    <div class="offcanvas-body d-flex flex-column p-0 h-100">
+      <a href="dashboard.html" class="sidebar-brand d-none d-lg-flex">
+        <img src="images/logo.png" alt="Logo UPTD Puskesmas Sukmajaya">
+        <div>
+          <div class="sidebar-brand-title">UPTD Puskesmas<br>Sukmajaya</div>
+          <div class="sidebar-brand-sub">Bekerja Sepenuh Hati</div>
+        </div>
+      </a>
 
-  <div class="table-responsive">
-<table>
-  <thead>
-          <tr>
-            <th>Nomor</th>
-            <th>Nama</th>
-            <th>Keperluan</th>
-            <th>Tanggal</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="tabel-ss"></tbody>
-      </table>
-   </div>
+      <div class="sidebar-section-label">Menu Utama</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">
+          <i class="bi bi-grid-1x2-fill"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="surat-sehat.html" id="menu-surat-sehat" class="sidebar-link active">
+          <i class="bi bi-file-earmark-medical-fill"></i>
+          <span>Surat Sehat</span>
+        </a>
+        <a href="surat-sakit.html" id="menu-surat-sakit" class="sidebar-link">
+          <i class="bi bi-clipboard2-pulse-fill"></i>
+          <span>Surat Sakit</span>
+        </a>
+        <a href="kwitansi.html" id="menu-kwitansi" class="sidebar-link">
+          <i class="bi bi-receipt-cutoff"></i>
+          <span>Kwitansi</span>
+        </a>
+        <a href="laporan.html" class="sidebar-link">
+          <i class="bi bi-bar-chart-line-fill"></i>
+          <span>Laporan</span>
+        </a>
+        <a href="users.html" id="menu-user" class="sidebar-link">
+          <i class="bi bi-people-fill"></i>
+          <span>Manajemen Users</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-card">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-shield-check text-info"></i>
+            <span class="fw-semibold">Sistem Pendaftaran</span>
+          </div>
+          <div class="text-white-50" style="font-size: 0.72rem;">
+            Administrasi Surat &amp; Kasir Terpadu
+          </div>
+        </div>
+      </div>
     </div>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="app-main-wrapper d-flex flex-column min-vh-100">
+    <header class="app-topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-light border d-lg-none px-2 py-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Buka Menu">
+          <i class="bi bi-list fs-4"></i>
+        </button>
+        <div>
+          <h1 class="topbar-title">Pendaftaran Surat Sehat</h1>
+          <div class="topbar-subtitle d-none d-sm-block">Isi data pasien untuk menerbitkan surat keterangan sehat</div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span id="nama-user" class="user-pill"></span>
+        <button onclick="logout()" class="btn-logout-modern">
+          <i class="bi bi-box-arrow-right"></i>
+          <span class="d-none d-sm-inline">Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <div class="row g-3 compact-workspace-row">
+        <!-- FORM CARD -->
+        <div class="col-lg-5">
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <div class="d-flex align-items-center gap-2">
+                <span class="section-title-icon icon-soft-blue"><i class="bi bi-file-earmark-medical-fill"></i></span>
+                <div>
+                  <h2 class="mb-0 fs-6 fw-bold">Formulir Surat Sehat</h2>
+                  <div class="text-muted" style="font-size: 0.74rem;">Kolom bertanda * wajib diisi</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="modern-card-body compact-form-body">
+              <!-- NOMOR OTOMATIS -->
+              <div class="nomor-banner">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-hash fs-6 text-primary"></i>
+                  <span class="fw-semibold text-secondary small">Nomor Surat:</span>
+                </div>
+                <strong id="preview-nomor">SS-2025-06-0001</strong>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-sm-6">
+                  <label for="nama" class="form-label">Nama Lengkap *</label>
+                  <input type="text" id="nama" class="form-control" placeholder="Nama pasien">
+                </div>
+                <div class="col-sm-6">
+                  <label for="nik" class="form-label">NIK / No. KTP *</label>
+                  <input type="text" id="nik" class="form-control" placeholder="16 digit NIK">
+                </div>
+
+                <div class="col-sm-6">
+                  <label for="tgl-lahir" class="form-label">Tanggal Lahir</label>
+                  <input type="date" id="tgl-lahir" class="form-control">
+                </div>
+                <div class="col-sm-6">
+                  <label for="jk" class="form-label">Jenis Kelamin</label>
+                  <select id="jk" class="form-select">
+                    <option value="">-- Pilih --</option>
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                  </select>
+                </div>
+
+                <div class="col-sm-6">
+                  <label for="tgl-periksa" class="form-label">Tanggal Periksa</label>
+                  <input type="date" id="tgl-periksa" class="form-control">
+                </div>
+                <div class="col-sm-6">
+                  <label for="dokter" class="form-label">Nama Dokter</label>
+                  <select id="dokter" class="form-select">
+                    <option value="">-- Pilih Dokter --</option>
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <label for="keperluan" class="form-label">Keperluan Surat</label>
+                  <input type="text" id="keperluan" class="form-control" placeholder="Contoh: Melamar kerja, keperluan sekolah, dll">
+                </div>
+
+                <div class="col-sm-6">
+                  <label for="alamat" class="form-label">Alamat</label>
+                  <textarea id="alamat" class="form-control" placeholder="Alamat lengkap pasien" rows="2"></textarea>
+                </div>
+                <div class="col-sm-6">
+                  <label for="keterangan" class="form-label">Keterangan Tambahan</label>
+                  <textarea id="keterangan" class="form-control" placeholder="Opsional" rows="2"></textarea>
+                </div>
+              </div>
+
+              <p id="pesan-sukses" class="pesan-sukses" style="display:none;">
+                ✅ Data berhasil disimpan!
+              </p>
+
+              <div class="form-actions-bar">
+                <button onclick="resetForm()" class="btn btn-outline-secondary px-3">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                </button>
+                <button id="btn-simpan" onclick="simpanSuratSehat()" class="btn btn-pkm-primary px-4">
+                  <i class="bi bi-printer me-1"></i>Simpan &amp; Cetak
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABEL RIWAYAT -->
+        <div class="col-lg-7">
+          <div class="modern-card">
+            <div class="modern-card-header">
+              <div class="d-flex align-items-center gap-2">
+                <span class="section-title-icon icon-soft-teal"><i class="bi bi-clock-history"></i></span>
+                <div>
+                  <h2 class="mb-0 fs-6 fw-bold">Riwayat Surat Sehat</h2>
+                  <div class="text-muted" style="font-size: 0.74rem;">Daftar surat sehat yang diterbitkan</div>
+                </div>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="table table-hover modern-table">
+                <thead>
+                  <tr>
+                    <th>Nomor</th>
+                    <th>Nama</th>
+                    <th>Keperluan</th>
+                    <th>Tanggal</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabel-ss"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
   </div>
+</div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/nomor.js"></script>
-  <script src="js/surat-sehat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/app.js"></script>
+<script src="js/nomor.js"></script>
+<script src="js/surat-sehat.js"></script>
 </body>
 </html>
