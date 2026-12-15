@@ -2,8 +2,12 @@
 function cekAdmin() {
   const user = getUser();
   if (!user || user.role !== 'admin') {
-    alert('Akses ditolak! Halaman ini hanya untuk admin.');
-    window.location.href = 'dashboard.html';
+    tampilkanPopup(
+      'Halaman ini hanya dapat diakses oleh Admin.',
+      'danger',
+      'Akses Ditolak!',
+      () => { window.location.href = 'dashboard.html'; }
+    );
   }
 }
 
@@ -14,7 +18,7 @@ async function simpanUser() {
   const role     = document.getElementById('role').value;
 
   if (!nama || !username || !password) {
-    alert('Nama, username, dan password wajib diisi!');
+    tampilkanPopup('Nama, username, dan password wajib diisi!', 'warning');
     return;
   }
 
@@ -34,7 +38,7 @@ async function simpanUser() {
 
     if (error) {
       if (error.message.includes('duplicate')) {
-        alert('Username sudah dipakai! Gunakan username lain.');
+        tampilkanPopup('Username sudah dipakai! Gunakan username lain.', 'warning');
       } else {
         throw error;
       }
@@ -46,7 +50,7 @@ async function simpanUser() {
     await loadUsers();
 
   } catch (err) {
-    alert('Gagal simpan: ' + err.message);
+    tampilkanPopup('Gagal simpan: ' + err.message, 'danger');
   }
 }
 
@@ -149,7 +153,7 @@ const namaDokter = document.getElementById('nama-dokter-user').value.trim() || n
     tampilkanPopup(`User ${nama} berhasil diupdate!`);
 
   } catch (err) {
-    alert('Gagal update: ' + err.message);
+    tampilkanPopup('Gagal update: ' + err.message, 'danger');
   }
 }
 
@@ -164,7 +168,7 @@ function hapusUser(id, nama) {
         tampilkanPopup(`User ${nama} berhasil dihapus!`);
         await loadUsers();
       } catch (err) {
-        alert('Gagal hapus: ' + err.message);
+        tampilkanPopup('Gagal hapus: ' + err.message, 'danger');
       }
     }
   );

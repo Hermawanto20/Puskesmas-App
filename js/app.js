@@ -41,21 +41,71 @@ function logout() {
   window.location.href = 'index.html';
 }
 
+// Toast modern untuk halaman Login
+function tampilkanLoginNotif(pesan, tipe = 'danger') {
+  const errEl = document.getElementById('error-msg');
+  if (errEl) {
+    errEl.textContent = pesan;
+    errEl.style.display = 'block';
+  }
+
+  if (window.bootstrap && bootstrap.Toast) {
+    let container = document.getElementById('pkm-toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'pkm-toast-container';
+      container.className = 'toast-container position-fixed top-0 end-0 p-3 pkm-toast-container';
+      document.body.appendChild(container);
+    }
+
+    const isWarn = tipe === 'warning';
+    const toastEl = document.createElement('div');
+    toastEl.className = `toast pkm-toast ${isWarn ? 'toast-warning' : 'toast-danger'} border-0`;
+    toastEl.setAttribute('role', 'alert');
+    toastEl.innerHTML = `
+      <div class="toast-body p-3">
+        <div class="d-flex align-items-start gap-3">
+          <div class="pkm-toast-icon ${isWarn ? 'icon-warning' : 'icon-danger'}">
+            <i class="bi ${isWarn ? 'bi-exclamation-triangle-fill' : 'bi-x-circle-fill'}"></i>
+          </div>
+          <div class="flex-grow-1 min-w-0">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <div class="pkm-toast-title">${isWarn ? 'Perhatian!' : 'Login Gagal'}</div>
+              <button type="button" class="btn-close" style="font-size: 0.72rem;" data-bs-dismiss="toast" aria-label="Tutup"></button>
+            </div>
+            <div class="pkm-toast-msg"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pkm-toast-progress"></div>`;
+
+    toastEl.querySelector('.pkm-toast-msg').textContent = pesan;
+    container.appendChild(toastEl);
+
+    const toast = new bootstrap.Toast(toastEl, { autohide: true, delay: 4200 });
+    toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    toast.show();
+  }
+}
+
 // Login
 async function login() {
-  const username = document.getElementById('username').value.trim();
-  const password = document.getElementById('password').value.trim();
-  const posisi   = document.getElementById('posisi').value;
+  const usernameEl = document.getElementById('username');
+  const passwordEl = document.getElementById('password');
+  const posisiEl   = document.getElementById('posisi');
+  if (!usernameEl || !passwordEl || !posisiEl) return;
+
+  const username = usernameEl.value.trim();
+  const password = passwordEl.value.trim();
+  const posisi   = posisiEl.value;
 
   if (!username || !password) {
-    document.getElementById('error-msg').textContent = 'Username dan password wajib diisi!';
-    document.getElementById('error-msg').style.display = 'block';
+    tampilkanLoginNotif('Username dan password wajib diisi!', 'warning');
     return;
   }
 
   if (!posisi) {
-    document.getElementById('error-msg').textContent = 'Pilih posisi tugas terlebih dahulu!';
-    document.getElementById('error-msg').style.display = 'block';
+    tampilkanLoginNotif('Pilih posisi tugas terlebih dahulu!', 'warning');
     return;
   }
 
@@ -68,8 +118,7 @@ async function login() {
       .single();
 
     if (error || !data) {
-      document.getElementById('error-msg').textContent = 'Username atau password salah!';
-      document.getElementById('error-msg').style.display = 'block';
+      tampilkanLoginNotif('Username atau password salah!', 'danger');
       return;
     }
 
@@ -78,8 +127,7 @@ async function login() {
     window.location.href = 'dashboard.html';
 
   } catch (err) {
-    document.getElementById('error-msg').textContent = 'Gagal login: ' + err.message;
-    document.getElementById('error-msg').style.display = 'block';
+    tampilkanLoginNotif('Gagal login: ' + err.message, 'danger');
   }
 }
 

@@ -17,12 +17,12 @@ async function tampilkanLaporan() {
   const jenis  = document.getElementById('filter-jenis').value;
 
   if (!dari || !sampai) {
-    alert('Pilih tanggal awal dan tanggal akhir!');
+    tampilkanPopup('Pilih tanggal awal dan tanggal akhir!', 'warning');
     return;
   }
 
   if (dari > sampai) {
-    alert('Tanggal awal tidak boleh lebih besar dari tanggal akhir!');
+    tampilkanPopup('Tanggal awal tidak boleh lebih besar dari tanggal akhir!', 'warning');
     return;
   }
 
@@ -97,7 +97,7 @@ async function tampilkanLaporan() {
       `Total: ${totalData} data`;
 
   } catch (err) {
-    alert('Gagal memuat data: ' + err.message);
+    tampilkanPopup('Gagal memuat data: ' + err.message, 'danger');
   }
 }
 

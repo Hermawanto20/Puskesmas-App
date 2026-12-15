@@ -118,7 +118,7 @@ async function simpanKwitansi() {
   const layanan = document.getElementById('layanan').value;
 
   if (!nama || !jumlah || !layanan) {
-    alert('Nama, jenis layanan, dan jumlah bayar wajib diisi!');
+    tampilkanPopup('Nama, jenis layanan, dan jumlah bayar wajib diisi!', 'warning');
     return;
   }
 
@@ -147,7 +147,7 @@ async function simpanKwitansi() {
     await loadTabelKW();
     await updatePreviewNomor();
   } catch (err) {
-    alert('Gagal simpan: ' + err.message);
+    tampilkanPopup('Gagal simpan: ' + err.message, 'danger');
   }
 }
 
@@ -217,7 +217,7 @@ async function hapusKW(nomor) {
         await loadTabelKW();
         await updatePreviewNomor();
       } catch (err) {
-        alert('Gagal hapus: ' + err.message);
+        tampilkanPopup('Gagal hapus: ' + err.message, 'danger');
       }
     }
   );
@@ -267,7 +267,7 @@ async function updateKW() {
   const jumlah = document.getElementById('jumlah').value;
 
   if (!nama || !jumlah) {
-    alert('Nama dan jumlah bayar wajib diisi!');
+    tampilkanPopup('Nama dan jumlah bayar wajib diisi!', 'warning');
     return;
   }
 
@@ -301,7 +301,7 @@ async function updateKW() {
     tampilkanPopup('Data Kwitansi berhasil diupdate!');
 
   } catch (err) {
-    alert('Gagal update: ' + err.message);
+    tampilkanPopup('Gagal update: ' + err.message, 'danger');
   }
 }
 

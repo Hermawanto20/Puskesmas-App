@@ -5,7 +5,7 @@ async function simpanSuratSehat() {
   const nik  = document.getElementById('nik').value.trim();
 
   if (!nama || !nik) {
-    alert('Nama dan NIK wajib diisi!');
+    tampilkanPopup('Nama dan NIK wajib diisi!', 'warning');
     return;
   }
 
@@ -34,7 +34,7 @@ async function simpanSuratSehat() {
     await loadTabelSS();
     await updatePreviewNomor();
   } catch (err) {
-    alert('Gagal simpan: ' + err.message);
+    tampilkanPopup('Gagal simpan: ' + err.message, 'danger');
   }
 }
 
@@ -94,7 +94,7 @@ async function hapusSS(nomor) {
         await loadTabelSS();
         await updatePreviewNomor();
       } catch (err) {
-        alert('Gagal hapus: ' + err.message);
+        tampilkanPopup('Gagal hapus: ' + err.message, 'danger');
       }
     }
   );
@@ -134,7 +134,7 @@ async function updateSS() {
   const nik  = document.getElementById('nik').value.trim();
 
   if (!nama || !nik) {
-    alert('Nama dan NIK wajib diisi!');
+    tampilkanPopup('Nama dan NIK wajib diisi!', 'warning');
     return;
   }
 
@@ -169,7 +169,7 @@ async function updateSS() {
 tampilkanPopup('Data Surat Sehat berhasil diupdate!');
 
   } catch (err) {
-    alert('Gagal update: ' + err.message);
+    tampilkanPopup('Gagal update: ' + err.message, 'danger');
   }
 }
 

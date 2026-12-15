@@ -58,30 +58,261 @@ function logout() {
   window.location.href = 'index.html';
 }
 
-function tampilkanPopup(pesan) {
-  document.getElementById('popup-msg').textContent = pesan;
-  document.getElementById('popup-sukses').style.display = 'flex';
-  const btnOK = document.getElementById('btn-popup-ok');
-  btnOK.textContent = 'OK';
-  btnOK.onclick = tutupPopup;
+function ensureToastContainer() {
+  let container = document.getElementById('pkm-toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'pkm-toast-container';
+    container.className = 'toast-container position-fixed top-0 end-0 p-3 pkm-toast-container';
+    document.body.appendChild(container);
+  }
+  return container;
+}
+
+function ensureBootstrapModals() {
+  if (!document.getElementById('popup-sukses')) {
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = `
+      <div class="modal fade pkm-modal" id="popup-sukses" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div id="popup-accent" class="pkm-modal-accent accent-success"></div>
+            <div class="modal-header align-items-center">
+              <div class="d-flex align-items-center gap-3">
+                <div id="popup-icon-wrap" class="pkm-modal-icon icon-success">
+                  <i id="popup-icon" class="bi bi-check-circle-fill"></i>
+                </div>
+                <div>
+                  <h5 class="modal-title fw-bold mb-0 fs-6" id="popup-title">Berhasil!</h5>
+                  <div class="text-muted" style="font-size: 0.76rem;">UPTD Puskesmas Sukmajaya</div>
+                </div>
+              </div>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+              <div class="pkm-modal-callout" id="popup-msg">Data berhasil disimpan!</div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" id="btn-popup-ok" class="btn btn-pkm-primary px-4" data-bs-dismiss="modal">OK, Mengerti</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(wrapper.firstElementChild);
+  }
+
+  if (!document.getElementById('popup-hapus')) {
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = `
+      <div class="modal fade pkm-modal" id="popup-hapus" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="pkm-modal-accent accent-danger"></div>
+            <div class="modal-header align-items-center">
+              <div class="d-flex align-items-center gap-3">
+                <div class="pkm-modal-icon icon-danger">
+                  <i class="bi bi-trash3-fill"></i>
+                </div>
+                <div>
+                  <h5 class="modal-title fw-bold mb-0 fs-6 text-danger" id="popup-hapus-title">Konfirmasi Hapus Data</h5>
+                  <div class="text-muted" style="font-size: 0.76rem;">Tindakan ini tidak dapat dibatalkan</div>
+                </div>
+              </div>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+              <div class="pkm-modal-callout callout-danger" id="popup-hapus-msg">Yakin ingin menghapus data ini?</div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-light border px-3" data-bs-dismiss="modal" onclick="tutupPopupHapus()">Batal</button>
+              <button type="button" id="btn-hapus-ok" class="btn btn-danger px-4">
+                <i class="bi bi-trash3 me-1"></i>Ya, Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(wrapper.firstElementChild);
+  }
+}
+
+function getNotifConfig(tipe) {
+  const map = {
+    success: {
+      toastClass: 'toast-success',
+      accentClass: 'pkm-modal-accent accent-success',
+      toastIconClass: 'pkm-toast-icon icon-success',
+      modalIconClass: 'pkm-modal-icon icon-success',
+      iconClass: 'bi bi-check-circle-fill',
+      defaultTitle: 'Berhasil!',
+      btnClass: 'btn btn-pkm-primary px-4',
+      calloutClass: 'pkm-modal-callout'
+    },
+    warning: {
+      toastClass: 'toast-warning',
+      accentClass: 'pkm-modal-accent accent-warning',
+      toastIconClass: 'pkm-toast-icon icon-warning',
+      modalIconClass: 'pkm-modal-icon icon-warning',
+      iconClass: 'bi bi-exclamation-triangle-fill',
+      defaultTitle: 'Perhatian!',
+      btnClass: 'btn btn-warning text-dark px-4',
+      calloutClass: 'pkm-modal-callout'
+    },
+    danger: {
+      toastClass: 'toast-danger',
+      accentClass: 'pkm-modal-accent accent-danger',
+      toastIconClass: 'pkm-toast-icon icon-danger',
+      modalIconClass: 'pkm-modal-icon icon-danger',
+      iconClass: 'bi bi-x-circle-fill',
+      defaultTitle: 'Terjadi Kesalahan',
+      btnClass: 'btn btn-danger px-4',
+      calloutClass: 'pkm-modal-callout callout-danger'
+    },
+    info: {
+      toastClass: 'toast-info',
+      accentClass: 'pkm-modal-accent accent-info',
+      toastIconClass: 'pkm-toast-icon icon-info',
+      modalIconClass: 'pkm-modal-icon icon-info',
+      iconClass: 'bi bi-info-circle-fill',
+      defaultTitle: 'Informasi',
+      btnClass: 'btn btn-pkm-primary px-4',
+      calloutClass: 'pkm-modal-callout'
+    }
+  };
+  return map[tipe] || map.success;
+}
+
+// Notifikasi modern Bootstrap 5:
+// - Default (non-blocking): Slide-in Toast di kanan atas dengan progress bar otomatis
+// - Jika ada callback onTutup (mis. Akses Ditolak -> redirect): Modal Bootstrap 5 modern
+function tampilkanPopup(pesan, tipe = 'success', judul = null, onTutup = null) {
+  const cfg = getNotifConfig(tipe);
+
+  // Gunakan Bootstrap 5 Toast untuk notifikasi cepat & modern
+  if (typeof onTutup !== 'function' && window.bootstrap && bootstrap.Toast) {
+    const container = ensureToastContainer();
+    const toastEl = document.createElement('div');
+    toastEl.className = `toast pkm-toast ${cfg.toastClass} border-0`;
+    toastEl.setAttribute('role', 'alert');
+    toastEl.setAttribute('aria-live', 'assertive');
+    toastEl.setAttribute('aria-atomic', 'true');
+
+    const safeTitle = judul || cfg.defaultTitle;
+    toastEl.innerHTML = `
+      <div class="toast-body p-3">
+        <div class="d-flex align-items-start gap-3">
+          <div class="${cfg.toastIconClass}">
+            <i class="${cfg.iconClass}"></i>
+          </div>
+          <div class="flex-grow-1 min-w-0">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <div class="pkm-toast-title"></div>
+              <button type="button" class="btn-close" style="font-size: 0.72rem;" data-bs-dismiss="toast" aria-label="Tutup"></button>
+            </div>
+            <div class="pkm-toast-msg"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pkm-toast-progress"></div>`;
+
+    toastEl.querySelector('.pkm-toast-title').textContent = safeTitle;
+    toastEl.querySelector('.pkm-toast-msg').textContent   = pesan;
+
+    container.appendChild(toastEl);
+
+    const toastInstance = new bootstrap.Toast(toastEl, {
+      autohide: true,
+      delay: 4200
+    });
+
+    toastEl.addEventListener('hidden.bs.toast', () => {
+      toastEl.remove();
+    });
+
+    toastInstance.show();
+    return;
+  }
+
+  // Fallback / Blocking Modal Bootstrap 5 (untuk redirect atau jika Toast tidak tersedia)
+  ensureBootstrapModals();
+
+  const modalEl  = document.getElementById('popup-sukses');
+  const accentEl = document.getElementById('popup-accent');
+  const iconWrap = document.getElementById('popup-icon-wrap');
+  const iconEl   = document.getElementById('popup-icon');
+  const titleEl  = document.getElementById('popup-title');
+  const msgEl    = document.getElementById('popup-msg');
+  const btnOK    = document.getElementById('btn-popup-ok');
+
+  if (accentEl) accentEl.className = cfg.accentClass;
+  if (iconWrap) iconWrap.className = cfg.modalIconClass;
+  if (iconEl)   iconEl.className   = cfg.iconClass;
+  if (titleEl)  titleEl.textContent = judul || cfg.defaultTitle;
+  if (msgEl) {
+    msgEl.className   = cfg.calloutClass;
+    msgEl.textContent = pesan;
+  }
+  if (btnOK) {
+    btnOK.className   = cfg.btnClass;
+    btnOK.textContent = 'OK, Mengerti';
+    btnOK.onclick     = tutupPopup;
+  }
+
+  if (typeof onTutup === 'function') {
+    const handleHidden = () => {
+      modalEl.removeEventListener('hidden.bs.modal', handleHidden);
+      onTutup();
+    };
+    modalEl.addEventListener('hidden.bs.modal', handleHidden);
+  }
+
+  if (window.bootstrap && bootstrap.Modal) {
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  } else {
+    modalEl.style.display = 'block';
+  }
 }
 
 function tutupPopup() {
-  document.getElementById('popup-sukses').style.display = 'none';
+  const modalEl = document.getElementById('popup-sukses');
+  if (!modalEl) return;
+  if (window.bootstrap && bootstrap.Modal) {
+    bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+  } else {
+    modalEl.style.display = 'none';
+  }
 }
 
 function tampilkanPopupHapus(pesan, onKonfirmasi) {
-  document.getElementById('popup-hapus-msg').textContent = pesan;
-  document.getElementById('popup-hapus').style.display = 'flex';
-  const btnOk = document.getElementById('btn-hapus-ok');
-  btnOk.onclick = function() {
-    tutupPopupHapus();
-    onKonfirmasi();
-  };
+  ensureBootstrapModals();
+
+  const modalEl = document.getElementById('popup-hapus');
+  const msgEl   = document.getElementById('popup-hapus-msg');
+  const btnOk   = document.getElementById('btn-hapus-ok');
+
+  if (msgEl) msgEl.textContent = pesan;
+  if (btnOk) {
+    btnOk.onclick = function() {
+      tutupPopupHapus();
+      if (typeof onKonfirmasi === 'function') onKonfirmasi();
+    };
+  }
+
+  if (window.bootstrap && bootstrap.Modal) {
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  } else {
+    modalEl.style.display = 'block';
+  }
 }
 
 function tutupPopupHapus() {
-  document.getElementById('popup-hapus').style.display = 'none';
+  const modalEl = document.getElementById('popup-hapus');
+  if (!modalEl) return;
+  if (window.bootstrap && bootstrap.Modal) {
+    bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+  } else {
+    modalEl.style.display = 'none';
+  }
 }
 
 function initPage() {
@@ -97,8 +328,12 @@ function initPage() {
   const halamanSekarang = window.location.pathname.split('/').pop();
   const halamanDiizinkan = ['dashboard.html', 'laporan.html', ''];
   if (role === 'pimpinan' && !halamanDiizinkan.includes(halamanSekarang)) {
-    alert('Akses ditolak! Anda hanya bisa mengakses Dashboard dan Laporan.');
-    window.location.href = 'dashboard.html';
+    tampilkanPopup(
+      'Anda hanya bisa mengakses halaman Dashboard dan Laporan.',
+      'danger',
+      'Akses Ditolak!',
+      () => { window.location.href = 'dashboard.html'; }
+    );
     return;
   }
 

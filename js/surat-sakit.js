@@ -27,7 +27,7 @@ function hitungLamaIstirahat() {
   const selesai = new Date(tglSelesai);
 
   if (selesai < mulai) {
-    alert('Tanggal selesai tidak boleh sebelum tanggal mulai!');
+    tampilkanPopup('Tanggal selesai tidak boleh sebelum tanggal mulai!', 'warning');
     document.getElementById('tgl-selesai').value = tglMulai;
     inputLama.value = 1;
     return;
@@ -71,17 +71,17 @@ async function simpanSuratSakit() {
   const keterangan = document.getElementById('keterangan').value.trim();
 
   if (!nama || !nik) {
-    alert('Nama dan NIK wajib diisi!');
+    tampilkanPopup('Nama dan NIK wajib diisi!', 'warning');
     return;
   }
 
   if (!diagnosis) {
-    alert('Diagnosis / Keluhan wajib diisi!');
+    tampilkanPopup('Diagnosis / Keluhan wajib diisi!', 'warning');
     return;
   }
 
   if (!keterangan) {
-    alert('Keterangan Tambahan wajib diisi!');
+    tampilkanPopup('Keterangan Tambahan wajib diisi!', 'warning');
     return;
   }
 
@@ -112,7 +112,7 @@ async function simpanSuratSakit() {
     await loadTabelSK();
     await updatePreviewNomor();
   } catch (err) {
-    alert('Gagal simpan: ' + err.message);
+    tampilkanPopup('Gagal simpan: ' + err.message, 'danger');
   }
 }
 
@@ -179,7 +179,7 @@ async function hapusSK(nomor) {
         await loadTabelSK();
         await updatePreviewNomor();
       } catch (err) {
-        alert('Gagal hapus: ' + err.message);
+        tampilkanPopup('Gagal hapus: ' + err.message, 'danger');
       }
     }
   );
@@ -228,12 +228,12 @@ async function updateSK() {
   const keterangan = document.getElementById('keterangan').value.trim();
 
   if (!nama || !nik) {
-    alert('Nama dan NIK wajib diisi!');
+    tampilkanPopup('Nama dan NIK wajib diisi!', 'warning');
     return;
   }
 
   if (!keterangan) {
-    alert('Keterangan Tambahan wajib diisi!');
+    tampilkanPopup('Keterangan Tambahan wajib diisi!', 'warning');
     return;
   }
 
@@ -270,7 +270,7 @@ async function updateSK() {
     tampilkanPopup('Data Surat Sakit berhasil diupdate!');
 
   } catch (err) {
-    alert('Gagal update: ' + err.message);
+    tampilkanPopup('Gagal update: ' + err.message, 'danger');
   }
 }
 
