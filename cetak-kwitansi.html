@@ -156,16 +156,11 @@
       ✖ Tutup
     </button>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/nomor.js"></script>
-  <script src="js/kwitansi.js"></script>
   <script>
+    const urlParams = new URLSearchParams(window.location.search);
     function getParam(key) {
-      return decodeURIComponent(
-        new URLSearchParams(window.location.search).get(key) || '-'
-      );
+      const val = urlParams.get(key);
+      return val && val.trim() !== '' ? val : '-';
     }
 
     function fmtTgl(val) {
@@ -176,7 +171,7 @@
     function fmtRupiah(val) {
       return new Intl.NumberFormat('id-ID', {
         style: 'currency', currency: 'IDR', minimumFractionDigits: 0
-      }).format(parseInt(val) || 0);
+      }).format(parseInt(val, 10) || 0);
     }
 
     document.getElementById('nomor-kw').textContent    = getParam('nomor');
@@ -186,13 +181,13 @@
     document.getElementById('metode').textContent      = getParam('metode');
     document.getElementById('jumlah').textContent      = fmtRupiah(getParam('jumlah'));
     const tglBayar = getParam('tglBayar');
-const jamBayar = getParam('jamBayar');
-document.getElementById('tgl-bayar').textContent = 
-  tglBayar !== '-' ? fmtTgl(tglBayar) + (jamBayar !== '-' ? ' ' + jamBayar : '') : '-';
+    const jamBayar = getParam('jamBayar');
+    document.getElementById('tgl-bayar').textContent =
+      tglBayar !== '-' ? fmtTgl(tglBayar) + (jamBayar !== '-' ? ' ' + jamBayar : '') : '-';
 
     const now = new Date();
     document.getElementById('kota-tgl').textContent =
-      'Jakarta, ' + now.toLocaleDateString('id-ID',
+      'Depok, ' + now.toLocaleDateString('id-ID',
         {day:'2-digit', month:'long', year:'numeric'});
   </script>
 </body>

@@ -9,8 +9,9 @@ const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 // ==========================================
 async function generateNomorOnline(prefix, tabelName) {
   const now    = new Date();
-  const tahun  = now.getFullYear();
-  const bulan  = String(now.getMonth() + 1).padStart(2, '0');
+  const wib    = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+  const tahun  = wib.getUTCFullYear();
+  const bulan  = String(wib.getUTCMonth() + 1).padStart(2, '0');
   const bulanIni = `${tahun}-${bulan}`;
 
   // Ambil nomor terakhir bulan ini
@@ -23,11 +24,13 @@ async function generateNomorOnline(prefix, tabelName) {
 
   let urutan = 1;
 
-  if (data && data.length > 0) {
+  if (data && data.length > 0 && data[0].nomor) {
     const nomorTerakhir = data[0].nomor;
     const bagian = nomorTerakhir.split('-');
-    const urutanTerakhir = parseInt(bagian[bagian.length - 1]);
-    urutan = urutanTerakhir + 1;
+    const urutanTerakhir = parseInt(bagian[bagian.length - 1], 10);
+    if (Number.isFinite(urutanTerakhir)) {
+      urutan = urutanTerakhir + 1;
+    }
   }
 
   return `${prefix}-${tahun}-${bulan}-${String(urutan).padStart(4, '0')}`;

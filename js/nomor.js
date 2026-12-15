@@ -12,18 +12,54 @@ function generateNomor(prefix, storageKey) {
   return `${prefix}-${tahun}-${bulan}-${urutan}`;
 }
 
-function getBulanIni() {
+function getWibNow() {
   const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  return new Date(now.getTime() + (7 * 60 * 60 * 1000));
+}
+
+function getBulanIni() {
+  const wib = getWibNow();
+  return `${wib.getUTCFullYear()}-${String(wib.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
 function getHariIni() {
-  const now = new Date();
-  const wib = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+  const wib = getWibNow();
   const tahun = wib.getUTCFullYear();
   const bulan = String(wib.getUTCMonth() + 1).padStart(2, '0');
   const hari  = String(wib.getUTCDate()).padStart(2, '0');
   return `${tahun}-${bulan}-${hari}`;
+}
+
+function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeJsStr(value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '&quot;')
+    .replace(/\r?\n/g, ' ');
+}
+
+function setButtonLoading(btnId, isLoading, loadingText, defaultHtml) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (isLoading) {
+    btn.dataset.prevHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>${escapeHtml(loadingText || 'Memproses...')}`;
+  } else {
+    btn.disabled = false;
+    btn.innerHTML = defaultHtml || btn.dataset.prevHtml || btn.innerHTML;
+  }
 }
 
 function formatRupiah(angka) {
@@ -319,7 +355,7 @@ function initPage() {
   const user = getUser();
   if (!user) {
     window.location.href = 'index.html';
-    return;
+    return false;
   }
 
   const role = user.role;
@@ -334,7 +370,7 @@ function initPage() {
       'Akses Ditolak!',
       () => { window.location.href = 'dashboard.html'; }
     );
-    return;
+    return false;
   }
 
   // Tampilkan nama user di navbar
@@ -357,6 +393,8 @@ function initPage() {
   } else if (role !== 'admin') {
     if (menuUser) menuUser.style.display = 'none';
   }
+
+  return true;
 } // ← tutup initPage
 
 function getNamaDokter() {
@@ -364,26 +402,27 @@ function getNamaDokter() {
   return user ? user.nama_dokter || '' : '';
 }
 
-async function loadDokter() {
+let _cachedDokterList = null;
+
+async function loadDokter(forceRefresh = false) {
   const selectDokter = document.getElementById('dokter');
   if (!selectDokter) return;
 
   try {
-    const { data, error } = await db
-      .from('users')
-      .select('nama_dokter')
-      .not('nama_dokter', 'is', null)
-      .neq('nama_dokter', '');
+    if (!_cachedDokterList || forceRefresh) {
+      const { data, error } = await db
+        .from('users')
+        .select('nama_dokter')
+        .not('nama_dokter', 'is', null)
+        .neq('nama_dokter', '');
 
-    if (error) throw error;
+      if (error) throw error;
+      _cachedDokterList = [...new Set((data || []).map(d => d.nama_dokter))];
+    }
 
     selectDokter.innerHTML = '<option value="">-- Pilih Dokter --</option>';
 
-    if (!data || data.length === 0) return;
-
-    const unik = [...new Set(data.map(d => d.nama_dokter))];
-
-    unik.forEach(nama => {
+    _cachedDokterList.forEach(nama => {
       const option = document.createElement('option');
       option.value = nama;
       option.textContent = nama;

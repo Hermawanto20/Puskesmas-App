@@ -113,34 +113,43 @@ async function applyFilter() {
     Memuat data...</td></tr>`;
 
   try {
-    let semua = [];
+    const queries = [];
 
     if (jenis === 'semua' || jenis === 'surat_sehat') {
-      const { data } = await db.from('surat_sehat')
-        .select('nomor, nama, tanggal, bulan')
-        .eq('bulan', period)
-        .order('tanggal', { ascending: false });
-      if (data) semua.push(...data.map(d => ({...d, jenis: 'Surat Sehat'})));
+      queries.push(
+        db.from('surat_sehat')
+          .select('nomor, nama, tanggal, bulan')
+          .eq('bulan', period)
+          .order('tanggal', { ascending: false })
+          .then(({ data }) => (data || []).map(d => ({ ...d, jenis: 'Surat Sehat' })))
+      );
     }
 
     if (jenis === 'semua' || jenis === 'surat_sakit') {
-      const { data } = await db.from('surat_sakit')
-        .select('nomor, nama, tanggal, bulan')
-        .eq('bulan', period)
-        .order('tanggal', { ascending: false });
-      if (data) semua.push(...data.map(d => ({...d, jenis: 'Surat Sakit'})));
+      queries.push(
+        db.from('surat_sakit')
+          .select('nomor, nama, tanggal, bulan')
+          .eq('bulan', period)
+          .order('tanggal', { ascending: false })
+          .then(({ data }) => (data || []).map(d => ({ ...d, jenis: 'Surat Sakit' })))
+      );
     }
 
     if (jenis === 'semua' || jenis === 'kwitansi') {
-      const { data } = await db.from('kwitansi')
-        .select('nomor, nama, tanggal, bulan')
-        .eq('bulan', period)
-        .order('tanggal', { ascending: false });
-      if (data) semua.push(...data.map(d => ({...d, jenis: 'Kwitansi'})));
+      queries.push(
+        db.from('kwitansi')
+          .select('nomor, nama, tanggal, bulan')
+          .eq('bulan', period)
+          .order('tanggal', { ascending: false })
+          .then(({ data }) => (data || []).map(d => ({ ...d, jenis: 'Kwitansi' })))
+      );
     }
 
+    const results = await Promise.all(queries);
+    let semua = results.flat();
+
     if (nama) {
-      semua = semua.filter(d => d.nama.toLowerCase().includes(nama));
+      semua = semua.filter(d => (d.nama || '').toLowerCase().includes(nama));
     }
 
     semua.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
@@ -157,12 +166,12 @@ async function applyFilter() {
 
     tbody.innerHTML = semua.map(d => `
       <tr>
-        <td><b>${d.nomor}</b></td>
-        <td>${d.nama}</td>
+        <td><b>${escapeHtml(d.nomor)}</b></td>
+        <td>${escapeHtml(d.nama)}</td>
         <td>
-          <span class="badge ${getBadgeClass(d.jenis)}">${d.jenis}</span>
+          <span class="badge ${getBadgeClass(d.jenis)}">${escapeHtml(d.jenis)}</span>
         </td>
-        <td>${formatTanggal(d.tanggal)}</td>
+        <td>${escapeHtml(formatTanggal(d.tanggal))}</td>
       </tr>
     `).join('');
 
@@ -210,7 +219,7 @@ async function loadRekap() {
   try {
     const { data, error } = await db
       .from('kwitansi')
-      .select('*')
+      .select('nomor, nama, layanan, jumlah, metode, petugas, posisi, tanggal')
       .gte('tanggal', dari)
       .lte('tanggal', sampai)
       .order('tanggal', { ascending: true });
@@ -251,16 +260,16 @@ function renderTabelRekap(data) {
   tbody.innerHTML = data.slice().reverse().map((d, i) => `
     <tr>
       <td>${i + 1}</td>
-      <td><b>${d.nomor}</b></td>
-      <td>${d.nama}</td>
-      <td>${d.layanan || '-'}</td>
+      <td><b>${escapeHtml(d.nomor)}</b></td>
+      <td>${escapeHtml(d.nama)}</td>
+      <td>${escapeHtml(d.layanan || '-')}</td>
       <td style="color:#16a34a; font-weight:600;">
-        ${formatRupiah(d.jumlah)}
+        ${escapeHtml(formatRupiah(d.jumlah || 0))}
       </td>
-      <td>${d.metode || '-'}</td>
-      <td>${d.petugas || '-'}</td>
-      <td>${d.posisi || '-'}</td>
-      <td>${formatTanggal(d.tanggal)}</td>
+      <td>${escapeHtml(d.metode || '-')}</td>
+      <td>${escapeHtml(d.petugas || '-')}</td>
+      <td>${escapeHtml(d.posisi || '-')}</td>
+      <td>${escapeHtml(formatTanggal(d.tanggal))}</td>
     </tr>
   `).join('');
 }
@@ -399,11 +408,19 @@ function getBadgeClass(jenis) {
 }
 
 function initFilter() {
-  const now = new Date();
+  const wib = getWibNow();
   document.getElementById('filter-bulan').value =
-    String(now.getMonth() + 1).padStart(2, '0');
+    String(wib.getUTCMonth() + 1).padStart(2, '0');
   document.getElementById('filter-tahun').value =
-    String(now.getFullYear());
+    String(wib.getUTCFullYear());
+
+  const inputNama = document.getElementById('filter-nama');
+  if (inputNama && !inputNama.dataset.boundEnter) {
+    inputNama.dataset.boundEnter = '1';
+    inputNama.addEventListener('keydown', e => {
+      if (e.key === 'Enter') applyFilter();
+    });
+  }
 }
 
 function resetFilter() {

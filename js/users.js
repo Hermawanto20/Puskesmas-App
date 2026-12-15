@@ -1,3 +1,6 @@
+const BTN_SIMPAN_USER_HTML = '<i class="bi bi-save me-1"></i>Simpan User';
+const BTN_UPDATE_USER_HTML = '<i class="bi bi-check2-circle me-1"></i>Update User';
+
 // Cek harus admin
 function cekAdmin() {
   const user = getUser();
@@ -8,7 +11,9 @@ function cekAdmin() {
       'Akses Ditolak!',
       () => { window.location.href = 'dashboard.html'; }
     );
+    return false;
   }
+  return true;
 }
 
 async function simpanUser() {
@@ -28,13 +33,18 @@ async function simpanUser() {
     return;
   }
 
+  setButtonLoading('btn-simpan', true, 'Menyimpan...');
+
   try {
     const namaDokter = document.getElementById('nama-dokter-user').value.trim() || null;
 
-   const { error } = await db.from('users').insert([{
-  nama, username, password, role,
-  nama_dokter: namaDokter
-}]);
+    const { error } = await db.from('users').insert([{
+      nama,
+      username,
+      password,
+      role,
+      nama_dokter: namaDokter
+    }]);
 
     if (error) {
       if (error.message.includes('duplicate')) {
@@ -51,109 +61,112 @@ async function simpanUser() {
 
   } catch (err) {
     tampilkanPopup('Gagal simpan: ' + err.message, 'danger');
+  } finally {
+    setButtonLoading('btn-simpan', false, null, BTN_SIMPAN_USER_HTML);
   }
 }
 
 async function loadUsers() {
   const tbody = document.getElementById('tabel-users');
-  tbody.innerHTML = `<tr><td colspan="6" 
-    style="text-align:center;">Memuat data...</td></tr>`;
+  tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Memuat data...</td></tr>`;
 
   try {
     const { data, error } = await db
       .from('users')
-      .select('*')
+      .select('id, nama, username, role, nama_dokter, created_at')
       .order('created_at', { ascending: true });
 
     if (error) throw error;
 
     if (!data || data.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" 
-        style="text-align:center;color:#999;">
-        Belum ada user</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#999;">Belum ada user</td></tr>`;
       return;
     }
 
     const currentUser = getUser();
 
-    tbody.innerHTML = data.map((d, i) => `
+    tbody.innerHTML = data.map((d, i) => {
+      const safeIdJs   = escapeJsStr(d.id);
+      const safeNamaJs = escapeJsStr(d.nama);
+      return `
       <tr>
         <td>${i + 1}</td>
-        <td>${d.nama}</td>
-        <td>${d.username}</td>
+        <td>${escapeHtml(d.nama)}</td>
+        <td>${escapeHtml(d.username)}</td>
         <td>
           <span class="badge ${d.role === 'admin' ? 'badge-blue' : 'badge-green'}">
-            ${d.role}
+            ${escapeHtml(d.role)}
           </span>
         </td>
-        <td>${formatTanggal(d.created_at)}</td>
-        <td>
-          <button onclick="editUser('${d.id}')" class="btn-edit">✏️</button>
+        <td>${escapeHtml(formatTanggal(d.created_at))}</td>
+        <td class="text-nowrap">
+          <button onclick="editUser('${safeIdJs}')" class="btn-edit" title="Edit">✏️</button>
           ${d.username !== currentUser.username ?
-            `<button onclick="hapusUser('${d.id}', '${d.nama}')" 
-              class="btn-hapus">🗑️</button>` :
+            `<button onclick="hapusUser('${safeIdJs}', '${safeNamaJs}')" class="btn-hapus" title="Hapus">🗑️</button>` :
             `<span style="color:#999; font-size:12px;">Akun aktif</span>`
           }
         </td>
-      </tr>
-    `).join('');
+      </tr>`;
+    }).join('');
 
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="6" 
-      style="text-align:center;color:red;">
-      Gagal memuat data</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:red;">Gagal memuat data</td></tr>`;
   }
 }
 
 async function editUser(id) {
-  const { data } = await db.from('users')
-    .select('*').eq('id', id).single();
-  if (!data) return;
+  try {
+    const { data, error } = await db.from('users')
+      .select('id, nama, username, password, role, nama_dokter')
+      .eq('id', id).single();
+    if (error || !data) return;
 
-  document.getElementById('nama').value          = data.nama;
-  document.getElementById('username-baru').value = data.username;
-  document.getElementById('password-baru').value = data.password;
-  document.getElementById('role').value          = data.role;
-  document.getElementById('nama-dokter-user').value = data.nama_dokter || '';
+    document.getElementById('nama').value            = data.nama || '';
+    document.getElementById('username-baru').value   = data.username || '';
+    document.getElementById('password-baru').value   = data.password || '';
+    document.getElementById('role').value            = data.role || 'petugas';
+    document.getElementById('nama-dokter-user').value = data.nama_dokter || '';
 
-  window.editUserId = id;
+    window.editUserId = id;
 
-  const btn = document.getElementById('btn-simpan');
-  btn.textContent = '💾 Update User';
-  btn.onclick = simpanUser;
+    const btn = document.getElementById('btn-simpan');
+    btn.innerHTML = BTN_UPDATE_USER_HTML;
+    btn.onclick = simpanUser;
 
-  window.scrollTo({top: 0, behavior: 'smooth'});
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    tampilkanPopup('Gagal memuat user: ' + err.message, 'danger');
+  }
 }
 
 async function updateUser(nama, username, password, role) {
-  try {
-const namaDokter = document.getElementById('nama-dokter-user').value.trim() || null;
+  setButtonLoading('btn-simpan', true, 'Mengupdate...');
 
-   const { error } = await db.from('users')
-   .update({ nama, username, password, role, nama_dokter: namaDokter })
-   .eq('id', window.editUserId);
+  try {
+    const namaDokter = document.getElementById('nama-dokter-user').value.trim() || null;
+
+    const { error } = await db.from('users')
+      .update({ nama, username, password, role, nama_dokter: namaDokter })
+      .eq('id', window.editUserId);
 
     if (error) throw error;
 
-    // Update localStorage kalau edit akun sendiri
+    // Update localStorage kalau edit akun sendiri (tanpa password)
     const currentUser = getUser();
-    if (currentUser.id === window.editUserId) {
-      setUser({ ...currentUser, nama, username, role });
+    if (currentUser && String(currentUser.id) === String(window.editUserId)) {
+      setUser({ ...currentUser, nama, username, role, nama_dokter: namaDokter });
       initPage();
     }
 
     window.editUserId = null;
-
-    const btn = document.getElementById('btn-simpan');
-    btn.textContent = '💾 Simpan User';
-    btn.onclick = simpanUser;
-
     resetFormUser();
     await loadUsers();
     tampilkanPopup(`User ${nama} berhasil diupdate!`);
 
   } catch (err) {
     tampilkanPopup('Gagal update: ' + err.message, 'danger');
+  } finally {
+    setButtonLoading('btn-simpan', false, null, window.editUserId ? BTN_UPDATE_USER_HTML : BTN_SIMPAN_USER_HTML);
   }
 }
 
@@ -162,8 +175,7 @@ function hapusUser(id, nama) {
     `Yakin ingin menghapus user "${nama}"?`,
     async () => {
       try {
-        const { error } = await db.from('users')
-          .delete().eq('id', id);
+        const { error } = await db.from('users').delete().eq('id', id);
         if (error) throw error;
         tampilkanPopup(`User ${nama} berhasil dihapus!`);
         await loadUsers();
@@ -175,19 +187,21 @@ function hapusUser(id, nama) {
 }
 
 function resetFormUser() {
-  document.getElementById('nama').value          = '';
-  document.getElementById('username-baru').value = '';
-  document.getElementById('password-baru').value = '';
-  document.getElementById('role').value          = 'petugas';
+  document.getElementById('nama').value             = '';
+  document.getElementById('username-baru').value    = '';
+  document.getElementById('password-baru').value    = '';
+  document.getElementById('role').value             = 'petugas';
   document.getElementById('nama-dokter-user').value = '';
   window.editUserId = null;
 
   const btn = document.getElementById('btn-simpan');
-  btn.textContent = '💾 Simpan User';
-  btn.onclick = simpanUser;
+  if (btn) {
+    btn.innerHTML = BTN_SIMPAN_USER_HTML;
+    btn.onclick = simpanUser;
+  }
 }
 
 // Jalankan saat halaman dibuka
-cekAdmin();
-initPage();
-loadUsers();
+if (initPage() && cekAdmin()) {
+  loadUsers();
+}

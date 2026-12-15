@@ -1,11 +1,11 @@
-initPage();
+const _lapAuthorized = initPage();
 let dataLaporan = { ss: [], sk: [], kw: [] };
 
 function initFilter() {
-  const now    = new Date();
-  const tahun  = now.getFullYear();
-  const bulan  = String(now.getMonth() + 1).padStart(2, '0');
-  const hari   = String(now.getDate()).padStart(2, '0');
+  const wib    = getWibNow();
+  const tahun  = wib.getUTCFullYear();
+  const bulan  = String(wib.getUTCMonth() + 1).padStart(2, '0');
+  const hari   = String(wib.getUTCDate()).padStart(2, '0');
   document.getElementById('filter-dari').value   = `${tahun}-${bulan}-01`;
   document.getElementById('filter-sampai').value = `${tahun}-${bulan}-${hari}`;
   document.getElementById('filter-jenis').value  = 'semua';
@@ -36,32 +36,42 @@ async function tampilkanLaporan() {
   dataLaporan = { ss: [], sk: [], kw: [] };
 
   try {
+    const tasks = [];
+
     if (jenis === 'semua' || jenis === 'surat_sehat') {
-      const { data } = await db.from('surat_sehat')
-        .select('*')
-        .gte('tanggal', dari + 'T00:00:00+07:00')
-        .lte('tanggal', sampai + 'T23:59:59+07:00')
-        .order('tanggal', { ascending: true });
-      dataLaporan.ss = data || [];
+      tasks.push(
+        db.from('surat_sehat')
+          .select('nomor, nama, nik, tgl_lahir, jk, alamat, keperluan, tgl_periksa, dokter, keterangan, posisi, petugas, tanggal')
+          .gte('tanggal', dari + 'T00:00:00+07:00')
+          .lte('tanggal', sampai + 'T23:59:59+07:00')
+          .order('tanggal', { ascending: true })
+          .then(({ data, error }) => { if (error) throw error; dataLaporan.ss = data || []; })
+      );
     }
 
     if (jenis === 'semua' || jenis === 'surat_sakit') {
-      const { data } = await db.from('surat_sakit')
-        .select('*')
-        .gte('tanggal', dari + 'T00:00:00+07:00')
-        .lte('tanggal', sampai + 'T23:59:59+07:00')
-        .order('tanggal', { ascending: true });
-      dataLaporan.sk = data || [];
+      tasks.push(
+        db.from('surat_sakit')
+          .select('nomor, nama, nik, tgl_lahir, jk, alamat, diagnosis, lama_sakit, tgl_mulai, tgl_selesai, dokter, keterangan, posisi, petugas, tanggal')
+          .gte('tanggal', dari + 'T00:00:00+07:00')
+          .lte('tanggal', sampai + 'T23:59:59+07:00')
+          .order('tanggal', { ascending: true })
+          .then(({ data, error }) => { if (error) throw error; dataLaporan.sk = data || []; })
+      );
     }
 
     if (jenis === 'semua' || jenis === 'kwitansi') {
-      const { data } = await db.from('kwitansi')
-        .select('*')
-        .gte('tanggal', dari + 'T00:00:00+07:00')
-        .lte('tanggal', sampai + 'T23:59:59+07:00')
-        .order('tanggal', { ascending: true });
-      dataLaporan.kw = data || [];
+      tasks.push(
+        db.from('kwitansi')
+          .select('nomor, nama, ref_surat, layanan, jumlah, metode, tgl_bayar, keterangan, posisi, petugas, tanggal')
+          .gte('tanggal', dari + 'T00:00:00+07:00')
+          .lte('tanggal', sampai + 'T23:59:59+07:00')
+          .order('tanggal', { ascending: true })
+          .then(({ data, error }) => { if (error) throw error; dataLaporan.kw = data || []; })
+      );
     }
+
+    await Promise.all(tasks);
 
     const totalData = dataLaporan.ss.length +
                       dataLaporan.sk.length +
@@ -105,19 +115,19 @@ function renderTabelSS(data) {
   document.getElementById('tbody-ss').innerHTML = data.map((d, i) => `
     <tr>
       <td>${i + 1}</td>
-      <td><b>${d.nomor}</b></td>
-      <td>${d.nama}</td>
-      <td>${d.nik || '-'}</td>
-      <td>${d.tgl_lahir ? formatTglSimple(d.tgl_lahir) : '-'}</td>
-      <td>${d.jk || '-'}</td>
-      <td>${d.alamat || '-'}</td>
-      <td>${d.keperluan || '-'}</td>
-      <td>${d.tgl_periksa ? formatTglSimple(d.tgl_periksa) : '-'}</td>
-      <td>${d.dokter || '-'}</td>
-      <td>${d.keterangan || '-'}</td>
-      <td>${d.posisi || '-'}</td>
-      <td>${d.petugas || '-'}</td>
-      <td>${formatTanggal(d.tanggal)}</td>
+      <td><b>${escapeHtml(d.nomor)}</b></td>
+      <td>${escapeHtml(d.nama)}</td>
+      <td>${escapeHtml(d.nik || '-')}</td>
+      <td>${d.tgl_lahir ? escapeHtml(formatTglSimple(d.tgl_lahir)) : '-'}</td>
+      <td>${escapeHtml(d.jk || '-')}</td>
+      <td>${escapeHtml(d.alamat || '-')}</td>
+      <td>${escapeHtml(d.keperluan || '-')}</td>
+      <td>${d.tgl_periksa ? escapeHtml(formatTglSimple(d.tgl_periksa)) : '-'}</td>
+      <td>${escapeHtml(d.dokter || '-')}</td>
+      <td>${escapeHtml(d.keterangan || '-')}</td>
+      <td>${escapeHtml(d.posisi || '-')}</td>
+      <td>${escapeHtml(d.petugas || '-')}</td>
+      <td>${escapeHtml(formatTanggal(d.tanggal))}</td>
     </tr>
   `).join('');
 }
@@ -126,21 +136,21 @@ function renderTabelSK(data) {
   document.getElementById('tbody-sk').innerHTML = data.map((d, i) => `
     <tr>
       <td>${i + 1}</td>
-      <td><b>${d.nomor}</b></td>
-      <td>${d.nama}</td>
-      <td>${d.nik || '-'}</td>
-      <td>${d.tgl_lahir ? formatTglSimple(d.tgl_lahir) : '-'}</td>
-      <td>${d.jk || '-'}</td>
-      <td>${d.alamat || '-'}</td>
-      <td>${d.diagnosis || '-'}</td>
-      <td>${d.lama_sakit ? d.lama_sakit + ' hari' : '-'}</td>
-      <td>${d.tgl_mulai ? formatTglSimple(d.tgl_mulai) : '-'}</td>
-      <td>${d.tgl_selesai ? formatTglSimple(d.tgl_selesai) : '-'}</td>
-      <td>${d.dokter || '-'}</td>
-      <td>${d.keterangan || '-'}</td>
-      <td>${d.posisi || '-'}</td>
-      <td>${d.petugas || '-'}</td>
-      <td>${formatTanggal(d.tanggal)}</td>
+      <td><b>${escapeHtml(d.nomor)}</b></td>
+      <td>${escapeHtml(d.nama)}</td>
+      <td>${escapeHtml(d.nik || '-')}</td>
+      <td>${d.tgl_lahir ? escapeHtml(formatTglSimple(d.tgl_lahir)) : '-'}</td>
+      <td>${escapeHtml(d.jk || '-')}</td>
+      <td>${escapeHtml(d.alamat || '-')}</td>
+      <td>${escapeHtml(d.diagnosis || '-')}</td>
+      <td>${d.lama_sakit ? escapeHtml(d.lama_sakit) + ' hari' : '-'}</td>
+      <td>${d.tgl_mulai ? escapeHtml(formatTglSimple(d.tgl_mulai)) : '-'}</td>
+      <td>${d.tgl_selesai ? escapeHtml(formatTglSimple(d.tgl_selesai)) : '-'}</td>
+      <td>${escapeHtml(d.dokter || '-')}</td>
+      <td>${escapeHtml(d.keterangan || '-')}</td>
+      <td>${escapeHtml(d.posisi || '-')}</td>
+      <td>${escapeHtml(d.petugas || '-')}</td>
+      <td>${escapeHtml(formatTanggal(d.tanggal))}</td>
     </tr>
   `).join('');
 }
@@ -149,17 +159,17 @@ function renderTabelKW(data) {
   document.getElementById('tbody-kw').innerHTML = data.map((d, i) => `
     <tr>
       <td>${i + 1}</td>
-      <td><b>${d.nomor}</b></td>
-      <td>${d.nama}</td>
-      <td>${d.ref_surat || '-'}</td>
-      <td>${d.layanan || '-'}</td>
-      <td>${formatRupiah(d.jumlah)}</td>
-      <td>${d.metode || '-'}</td>
-      <td>${d.tgl_bayar ? formatTglSimple(d.tgl_bayar) : '-'}</td>
-      <td>${d.keterangan || '-'}</td>
-      <td>${d.posisi || '-'}</td>
-      <td>${d.petugas || '-'}</td>
-      <td>${formatTanggal(d.tanggal)}</td>
+      <td><b>${escapeHtml(d.nomor)}</b></td>
+      <td>${escapeHtml(d.nama)}</td>
+      <td>${escapeHtml(d.ref_surat || '-')}</td>
+      <td>${escapeHtml(d.layanan || '-')}</td>
+      <td>${escapeHtml(formatRupiah(d.jumlah || 0))}</td>
+      <td>${escapeHtml(d.metode || '-')}</td>
+      <td>${d.tgl_bayar ? escapeHtml(formatTglSimple(d.tgl_bayar)) : '-'}</td>
+      <td>${escapeHtml(d.keterangan || '-')}</td>
+      <td>${escapeHtml(d.posisi || '-')}</td>
+      <td>${escapeHtml(d.petugas || '-')}</td>
+      <td>${escapeHtml(formatTanggal(d.tanggal))}</td>
     </tr>
   `).join('');
 }

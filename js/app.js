@@ -89,11 +89,13 @@ function tampilkanLoginNotif(pesan, tipe = 'danger') {
 }
 
 // Login
+let _isLoggingIn = false;
+
 async function login() {
   const usernameEl = document.getElementById('username');
   const passwordEl = document.getElementById('password');
   const posisiEl   = document.getElementById('posisi');
-  if (!usernameEl || !passwordEl || !posisiEl) return;
+  if (!usernameEl || !passwordEl || !posisiEl || _isLoggingIn) return;
 
   const username = usernameEl.value.trim();
   const password = passwordEl.value.trim();
@@ -109,10 +111,18 @@ async function login() {
     return;
   }
 
+  _isLoggingIn = true;
+  const loginBtn = document.querySelector('.login-form-panel .btn-pkm-primary');
+  const prevBtnHtml = loginBtn ? loginBtn.innerHTML : '';
+  if (loginBtn) {
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Memproses...';
+  }
+
   try {
     const { data, error } = await db
       .from('users')
-      .select('*')
+      .select('id, nama, username, role, nama_dokter')
       .eq('username', username)
       .eq('password', password)
       .single();
@@ -122,15 +132,23 @@ async function login() {
       return;
     }
 
-    // Simpan user + posisi
+    // Simpan profil user tanpa password ke localStorage
     setUser({ ...data, posisi });
     window.location.href = 'dashboard.html';
 
   } catch (err) {
     tampilkanLoginNotif('Gagal login: ' + err.message, 'danger');
+  } finally {
+    _isLoggingIn = false;
+    if (loginBtn) {
+      loginBtn.disabled = false;
+      loginBtn.innerHTML = prevBtnHtml;
+    }
   }
 }
 
-document.addEventListener('keypress', function(e) {
-  if (e.key === 'Enter') login();
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && document.getElementById('username')) {
+    login();
+  }
 });

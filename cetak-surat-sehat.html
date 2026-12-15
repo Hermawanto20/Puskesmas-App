@@ -197,55 +197,50 @@
     </button>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/nomor.js"></script>
-  <script src="js/surat-sehat.js"></script>
   <script>
-    // Ambil data dari URL parameter
+    const urlParams = new URLSearchParams(window.location.search);
     function getParam(key) {
-      return decodeURIComponent(
-        new URLSearchParams(window.location.search).get(key) || '-'
-      );
+      const val = urlParams.get(key);
+      return val && val.trim() !== '' ? val : '-';
     }
 
-    // Isi data ke halaman
-    const nomor     = getParam('nomor');
-    const nama      = getParam('nama');
-    const nik       = getParam('nik');
-    const tglLahir  = getParam('tglLahir');
-    const jk        = getParam('jk');
-    const alamat    = getParam('alamat');
-    const keperluan = getParam('keperluan');
+    const nomor      = getParam('nomor');
+    const nama       = getParam('nama');
+    const nik        = getParam('nik');
+    const tglLahir   = getParam('tglLahir');
+    const jk         = getParam('jk');
+    const alamat     = getParam('alamat');
+    const keperluan  = getParam('keperluan');
     const tglPeriksa = getParam('tglPeriksa');
     const keterangan = getParam('keterangan');
 
     document.getElementById('nomor-surat').textContent  = 'Nomor: ' + nomor;
     document.getElementById('nama-pasien').textContent  = nama;
     document.getElementById('nik-pasien').textContent   = nik;
-    document.getElementById('tgl-lahir').textContent    = tglLahir !== '-' 
-      ? new Date(tglLahir).toLocaleDateString('id-ID', 
+    document.getElementById('tgl-lahir').textContent    = tglLahir !== '-'
+      ? new Date(tglLahir).toLocaleDateString('id-ID',
           {day:'2-digit', month:'long', year:'numeric'}) : '-';
     document.getElementById('jk').textContent           = jk;
     document.getElementById('alamat').textContent       = alamat;
     document.getElementById('keperluan').textContent    = keperluan;
     document.getElementById('tgl-periksa').textContent  = tglPeriksa !== '-'
-      ? new Date(tglPeriksa).toLocaleDateString('id-ID', 
+      ? new Date(tglPeriksa).toLocaleDateString('id-ID',
           {day:'2-digit', month:'long', year:'numeric'}) : '-';
 
     if (keterangan !== '-') {
-      document.getElementById('keterangan-tambahan').textContent = 
+      document.getElementById('keterangan-tambahan').textContent =
         'Catatan: ' + keterangan;
     }
 
-    // Tanggal surat
     const now = new Date();
+    document.getElementById('kota-tgl').textContent =
+      'Depok, ' + now.toLocaleDateString('id-ID',
+        {day:'2-digit', month:'long', year:'numeric'});
+
     const dokter = getParam('dokter');
     if (dokter !== '-') {
-    document.getElementById('nama-dokter').textContent = dokter;
+      document.getElementById('nama-dokter').textContent = dokter;
     }
   </script>
-</body>
 </body>
 </html>
