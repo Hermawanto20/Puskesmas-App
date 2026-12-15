@@ -30,77 +30,77 @@
           </p>
         </div>
 
-            <div class="position-relative mt-4 pt-3 border-top border-white border-opacity-25" style="z-index: 1;">
-              <div class="d-flex align-items-center gap-2 small text-white-50">
-                <i class="bi bi-stars text-warning"></i>
-                <span><em>"Bekerja Sepenuh Hati"</em></span>
-              </div>
-            </div>
+        <div class="position-relative mt-4 pt-3 border-top border-white border-opacity-25" style="z-index: 1;">
+          <div class="d-flex align-items-center gap-2 small text-white-50">
+            <i class="bi bi-stars text-warning"></i>
+            <span><em>"Bekerja Sepenuh Hati"</em></span>
           </div>
+        </div>
+      </div>
 
-                  <!-- PANEL FORM LOGIN -->
-                  <div class="col-md-7 login-form-panel">
-                    <div class="mb-4">
-                      <h2 class="h4 fw-bold text-dark mb-1">Masuk ke Akun Anda</h2>
-                      <p class="text-muted small mb-0">Silakan masukkan kredensial dan pilih posisi tugas hari ini.</p>
-                    </div>
+      <!-- PANEL FORM LOGIN -->
+      <div class="col-md-7 login-form-panel">
+        <div class="mb-4">
+          <h2 class="h4 fw-bold text-dark mb-1">Masuk ke Akun Anda</h2>
+          <p class="text-muted small mb-0">Silakan masukkan kredensial dan pilih posisi tugas hari ini.</p>
+        </div>
 
-                  <div class="mb-3">
-                    <label for="username" class="form-label">Username</label>
-                    <div class="input-group">
-                      <span class="input-group-text border-end-0">
-                        <i class="bi bi-person"></i>
-                      </span>
-                      <input type="text" id="username" class="form-control border-start-0 ps-1"
-                        placeholder="Masukkan username" autocomplete="username">
-                    </div>
-                  </div>
+        <div class="mb-3">
+          <label for="username" class="form-label">Username</label>
+          <div class="input-group">
+            <span class="input-group-text border-end-0">
+              <i class="bi bi-person"></i>
+            </span>
+            <input type="text" id="username" class="form-control border-start-0 ps-1" placeholder="Masukkan username"
+              autocomplete="username">
+          </div>
+        </div>
 
-                    <div class="mb-3">
-                      <label for="password" class="form-label">Password</label>
-                      <div class="input-group">
-                        <span class="input-group-text border-end-0">
-                          <i class="bi bi-lock"></i>
-                        </span>
-                        <input type="password" id="password" class="form-control border-start-0 ps-1"
-                          placeholder="Masukkan password" autocomplete="current-password">
-                      </div>
-                    </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-group">
+            <span class="input-group-text border-end-0">
+              <i class="bi bi-lock"></i>
+            </span>
+            <input type="password" id="password" class="form-control border-start-0 ps-1"
+              placeholder="Masukkan password" autocomplete="current-password">
+          </div>
+        </div>
 
-                  <div class="mb-4">
-                    <label for="posisi" class="form-label">Posisi Tugas</label>
-                    <div class="input-group">
-                      <span class="input-group-text border-end-0">
-                        <i class="bi bi-geo-alt"></i>
-                      </span>
-                      <select id="posisi" class="form-select border-start-0 ps-1">
-                        <option value="">-- Pilih Posisi --</option>
-                        <option value="Loket 1">Loket 1</option>
-                        <option value="Loket 2">Loket 2</option>
-                        <option value="Loket 3">Loket 3</option>
-                        <option value="Loket 4">Loket 4</option>
-                        <option value="Kasir">Kasir</option>
-                        <option value="Pimpinan">Pimpinan</option>
-                      </select>
-                    </div>
-                  </div>
+        <div class="mb-4">
+          <label for="posisi" class="form-label">Posisi Tugas</label>
+          <div class="input-group">
+            <span class="input-group-text border-end-0">
+              <i class="bi bi-geo-alt"></i>
+            </span>
+            <select id="posisi" class="form-select border-start-0 ps-1">
+              <option value="">-- Pilih Posisi --</option>
+              <option value="Loket 1">Loket 1</option>
+              <option value="Loket 2">Loket 2</option>
+              <option value="Loket 3">Loket 3</option>
+              <option value="Loket 4">Loket 4</option>
+              <option value="Kasir">Kasir</option>
+              <option value="Pimpinan">Pimpinan</option>
+            </select>
+          </div>
+        </div>
 
-                    <button onclick="login()" class="btn btn-pkm-primary w-100">
-                      <i class="bi bi-box-arrow-in-right me-2"></i>Login
-                    </button>
+        <button onclick="login()" class="btn btn-pkm-primary w-100">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Login
+        </button>
 
-                    <div id="error-msg" class="alert alert-danger py-2 px-3 mt-3 mb-0 small text-center" role="alert"
-                      style="display:none;">
-                      Username atau password salah!
-                    </div>
-                </div>
-              </div>
-            </div>
+        <div id="error-msg" class="alert alert-danger py-2 px-3 mt-3 mb-0 small text-center" role="alert"
+          style="display:none;">
+          Username atau password salah!
+        </div>
+      </div>
+    </div>
+  </div>
 
-            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-            <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-            <script src="js/supabase.js"></script>
-            <script src="js/app.js?v=3"></script>
-        </body>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/app.js?v=3"></script>
+</body>
 
 </html>
