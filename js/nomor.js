@@ -410,9 +410,10 @@ function initPage() {
 // ==========================================
 // SUPABASE REALTIME PRESENCE (USER LIVE AKTIF)
 // ==========================================
-let _presenceChannel = null;
-let _presenceStatus  = 'CONNECTING';
-let _liveUsersList   = [];
+let _presenceChannel   = null;
+let _presenceHeartbeat = null;
+let _presenceStatus    = 'CONNECTING';
+let _liveUsersList     = [];
 
 function getNamaHalamanSekarang() {
   const file = (window.location.pathname.split('/').pop() || 'dashboard.html').toLowerCase();
@@ -478,6 +479,20 @@ function parsePresenceState(state) {
   return list;
 }
 
+function buildPresencePayload(user, onlineAt) {
+  const presenceKey = user.username || String(user.id || 'guest');
+  return {
+    id        : user.id || null,
+    nama      : user.nama || presenceKey,
+    username  : user.username || presenceKey,
+    role      : user.role || 'petugas',
+    posisi    : user.posisi || '-',
+    halaman   : getNamaHalamanSekarang(),
+    online_at : onlineAt,
+    last_seen : new Date().toISOString()
+  };
+}
+
 function initRealtimePresence(user) {
   if (!user || typeof db === 'undefined' || !db.channel) return;
   if (_presenceChannel) return;
@@ -488,17 +503,6 @@ function initRealtimePresence(user) {
     onlineAt = new Date().toISOString();
     sessionStorage.setItem('pkm_online_at', onlineAt);
   }
-
-  const payload = {
-    id        : user.id || null,
-    nama      : user.nama || presenceKey,
-    username  : user.username || presenceKey,
-    role      : user.role || 'petugas',
-    posisi    : user.posisi || '-',
-    halaman   : getNamaHalamanSekarang(),
-    online_at : onlineAt,
-    last_seen : new Date().toISOString()
-  };
 
   _presenceStatus = 'CONNECTING';
   notifyLiveUsersListeners();
@@ -526,13 +530,29 @@ function initRealtimePresence(user) {
       _presenceStatus = status;
       if (status === 'SUBSCRIBED') {
         try {
-          await _presenceChannel.track(payload);
+          await _presenceChannel.track(buildPresencePayload(user, onlineAt));
         } catch (err) {
           console.error('Gagal track presence:', err);
         }
       }
       notifyLiveUsersListeners();
     });
+
+  // Heartbeat tiap 60 detik saat tab aktif
+  if (_presenceHeartbeat) clearInterval(_presenceHeartbeat);
+  _presenceHeartbeat = setInterval(() => {
+    if (_presenceChannel && _presenceStatus === 'SUBSCRIBED' && document.visibilityState === 'visible') {
+      const current = getUser() || user;
+      _presenceChannel.track(buildPresencePayload(current, onlineAt)).catch(() => {});
+    }
+  }, 60000);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && _presenceChannel && _presenceStatus === 'SUBSCRIBED') {
+      const current = getUser() || user;
+      _presenceChannel.track(buildPresencePayload(current, onlineAt)).catch(() => {});
+    }
+  });
 
   window.addEventListener('pagehide', () => {
     if (_presenceChannel) {
@@ -542,6 +562,10 @@ function initRealtimePresence(user) {
 }
 
 async function untrackPresence() {
+  if (_presenceHeartbeat) {
+    clearInterval(_presenceHeartbeat);
+    _presenceHeartbeat = null;
+  }
   if (!_presenceChannel) return;
   try {
     await _presenceChannel.untrack();
@@ -553,6 +577,10 @@ async function untrackPresence() {
 function reconnectRealtimePresence() {
   const user = getUser();
   if (!user) return;
+  if (_presenceHeartbeat) {
+    clearInterval(_presenceHeartbeat);
+    _presenceHeartbeat = null;
+  }
   if (_presenceChannel) {
     try { db.removeChannel(_presenceChannel); } catch (e) {}
     _presenceChannel = null;
