@@ -88,7 +88,13 @@ function resetForm() {
   if (pesanSukses) pesanSukses.style.display = 'none';
 }
 
-function logout() {
+async function logout() {
+  try {
+    if (typeof untrackPresence === 'function') {
+      await untrackPresence();
+    }
+  } catch (e) {}
+  sessionStorage.removeItem('pkm_online_at');
   localStorage.removeItem('isLogin');
   localStorage.removeItem('user');
   window.location.href = 'index.html';
@@ -359,6 +365,7 @@ function initPage() {
   }
 
   const role = user.role;
+  document.documentElement.dataset.role = role || '';
 
   // Redirect pimpinan kalau buka halaman selain dashboard & laporan
   const halamanSekarang = window.location.pathname.split('/').pop();
@@ -394,8 +401,164 @@ function initPage() {
     if (menuUser) menuUser.style.display = 'none';
   }
 
+  // Aktifkan pelacakan Realtime Presence (user live online)
+  initRealtimePresence(user);
+
   return true;
 } // ← tutup initPage
+
+// ==========================================
+// SUPABASE REALTIME PRESENCE (USER LIVE AKTIF)
+// ==========================================
+let _presenceChannel = null;
+let _presenceStatus  = 'CONNECTING';
+let _liveUsersList   = [];
+
+function getNamaHalamanSekarang() {
+  const file = (window.location.pathname.split('/').pop() || 'dashboard.html').toLowerCase();
+  const map = {
+    'dashboard.html'   : 'Dashboard',
+    'surat-sehat.html' : 'Surat Sehat',
+    'surat-sakit.html' : 'Surat Sakit',
+    'kwitansi.html'    : 'Kwitansi',
+    'laporan.html'     : 'Laporan',
+    'users.html'       : 'Manajemen Users'
+  };
+  return map[file] || 'Dashboard';
+}
+
+function getLiveUsersList() {
+  return _liveUsersList.slice();
+}
+
+function getPresenceStatus() {
+  return _presenceStatus;
+}
+
+function notifyLiveUsersListeners() {
+  window.dispatchEvent(new CustomEvent('pkm:live-users', {
+    detail: { users: getLiveUsersList(), status: _presenceStatus }
+  }));
+}
+
+function parsePresenceState(state) {
+  const list = [];
+  if (!state) return list;
+
+  Object.keys(state).forEach(key => {
+    const entries = state[key] || [];
+    if (entries.length === 0) return;
+
+    // Ambil entri paling baru untuk user ini
+    const sorted = entries.slice().sort((a, b) =>
+      new Date(b.last_seen || b.online_at || 0) - new Date(a.last_seen || a.online_at || 0)
+    );
+    const latest = sorted[0];
+    const earliestOnline = entries.reduce((min, item) => {
+      const t = item.online_at || item.last_seen;
+      if (!t) return min;
+      return !min || new Date(t) < new Date(min) ? t : min;
+    }, latest.online_at || latest.last_seen || null);
+
+    list.push({
+      id        : latest.id || key,
+      nama      : latest.nama || key,
+      username  : latest.username || key,
+      role      : latest.role || 'petugas',
+      posisi    : latest.posisi || '-',
+      halaman   : latest.halaman || '-',
+      online_at : earliestOnline,
+      last_seen : latest.last_seen || earliestOnline,
+      tab_count : entries.length
+    });
+  });
+
+  // Urutkan berdasarkan waktu aktivitas terbaru
+  list.sort((a, b) => new Date(b.last_seen || 0) - new Date(a.last_seen || 0));
+  return list;
+}
+
+function initRealtimePresence(user) {
+  if (!user || typeof db === 'undefined' || !db.channel) return;
+  if (_presenceChannel) return;
+
+  const presenceKey = user.username || String(user.id || 'guest');
+  let onlineAt = sessionStorage.getItem('pkm_online_at');
+  if (!onlineAt) {
+    onlineAt = new Date().toISOString();
+    sessionStorage.setItem('pkm_online_at', onlineAt);
+  }
+
+  const payload = {
+    id        : user.id || null,
+    nama      : user.nama || presenceKey,
+    username  : user.username || presenceKey,
+    role      : user.role || 'petugas',
+    posisi    : user.posisi || '-',
+    halaman   : getNamaHalamanSekarang(),
+    online_at : onlineAt,
+    last_seen : new Date().toISOString()
+  };
+
+  _presenceStatus = 'CONNECTING';
+  notifyLiveUsersListeners();
+
+  _presenceChannel = db.channel('pkm-online-users', {
+    config: {
+      presence: { key: presenceKey }
+    }
+  });
+
+  _presenceChannel
+    .on('presence', { event: 'sync' }, () => {
+      _liveUsersList = parsePresenceState(_presenceChannel.presenceState());
+      notifyLiveUsersListeners();
+    })
+    .on('presence', { event: 'join' }, () => {
+      _liveUsersList = parsePresenceState(_presenceChannel.presenceState());
+      notifyLiveUsersListeners();
+    })
+    .on('presence', { event: 'leave' }, () => {
+      _liveUsersList = parsePresenceState(_presenceChannel.presenceState());
+      notifyLiveUsersListeners();
+    })
+    .subscribe(async (status) => {
+      _presenceStatus = status;
+      if (status === 'SUBSCRIBED') {
+        try {
+          await _presenceChannel.track(payload);
+        } catch (err) {
+          console.error('Gagal track presence:', err);
+        }
+      }
+      notifyLiveUsersListeners();
+    });
+
+  window.addEventListener('pagehide', () => {
+    if (_presenceChannel) {
+      try { _presenceChannel.untrack(); } catch (e) {}
+    }
+  });
+}
+
+async function untrackPresence() {
+  if (!_presenceChannel) return;
+  try {
+    await _presenceChannel.untrack();
+    await db.removeChannel(_presenceChannel);
+  } catch (e) {}
+  _presenceChannel = null;
+}
+
+function reconnectRealtimePresence() {
+  const user = getUser();
+  if (!user) return;
+  if (_presenceChannel) {
+    try { db.removeChannel(_presenceChannel); } catch (e) {}
+    _presenceChannel = null;
+  }
+  initRealtimePresence(user);
+}
 
 function getNamaDokter() {
   const user = getUser();

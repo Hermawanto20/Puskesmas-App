@@ -430,12 +430,6 @@ function resetFilter() {
   applyFilter();
 }
 
-function logout() {
-  localStorage.removeItem('user');
-  localStorage.removeItem('isLogin');
-  window.location.href = 'index.html';
-}
-
 // ==========================================
 // JALANKAN SAAT HALAMAN DIBUKA
 // ==========================================

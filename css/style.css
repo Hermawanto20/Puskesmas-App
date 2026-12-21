@@ -1319,7 +1319,138 @@ textarea.form-control {
   justify-content: space-between;
 }
 
-/* ROLE HIDE */
+/* ==========================================================
+   LIVE ONLINE PRESENCE & ADMIN TABS (MANAJEMEN USER)
+   ========================================================== */
+.pkm-nav-tabs {
+  background: #ffffff;
+  border: 1px solid var(--pkm-border);
+  border-radius: 14px;
+  padding: 6px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  box-shadow: var(--pkm-shadow-sm);
+}
+
+.pkm-nav-tabs .nav-link {
+  border: 0;
+  border-radius: 10px;
+  color: var(--pkm-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 9px 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.pkm-nav-tabs .nav-link:hover {
+  color: var(--pkm-text);
+  background: #f1f5f9;
+}
+
+.pkm-nav-tabs .nav-link.active {
+  background: linear-gradient(135deg, #0f6cbd 0%, #0d9488 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.24);
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  display: inline-block;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid #22c55e;
+  animation: livePulse 1.8s ease-out infinite;
+}
+
+.live-dot-offline {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+@keyframes livePulse {
+  0%   { transform: scale(0.8); opacity: 0.9; }
+  70%  { transform: scale(1.7); opacity: 0; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+.live-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.live-status-pill.is-online {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.live-status-pill.is-offline {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.live-status-pill.is-connecting {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.live-status-pill.is-error {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.live-user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 100%);
+  color: #0369a1;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ROLE-BASED VISIBILITY (ANTI-FLASH SEBELUM RENDER) */
+#menu-user {
+  display: none !important;
+}
+
+html[data-role="admin"] #menu-user {
+  display: flex !important;
+}
+
+html[data-role="pimpinan"] #menu-surat-sehat,
+html[data-role="pimpinan"] #menu-surat-sakit,
+html[data-role="pimpinan"] #menu-kwitansi,
+html[data-role="pimpinan"] .quick-action-staff {
+  display: none !important;
+}
+
 .hide-pimpinan {
   display: none !important;
 }

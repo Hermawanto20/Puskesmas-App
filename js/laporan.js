@@ -280,11 +280,5 @@ function resetLaporan() {
   dataLaporan = { ss: [], sk: [], kw: [] };
 }
 
-function logout() {
-  localStorage.removeItem('isLogin');
-  localStorage.removeItem('user');
-  window.location.href = 'index.html';
-}
-
 // Jalankan saat halaman dibuka
 initFilter();
