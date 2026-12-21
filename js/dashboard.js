@@ -184,12 +184,72 @@ async function applyFilter() {
 }
 
 // ==========================================
+// HELPER 12 BULAN BERJALAN (WIB)
+// ==========================================
+const NAMA_BULAN_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const NAMA_BULAN_FULL  = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+function getDaftar12BulanBerjalan(wib) {
+  const tahunSekarang = wib.getUTCFullYear();
+  const bulanSekarang = wib.getUTCMonth(); // 0..11
+  const list = [];
+
+  for (let i = 11; i >= 0; i--) {
+    const dt = new Date(Date.UTC(tahunSekarang, bulanSekarang - i, 1));
+    const yy = dt.getUTCFullYear();
+    const mm = dt.getUTCMonth();
+    const key = `${yy}-${String(mm + 1).padStart(2, '0')}`;
+    list.push({
+      key,
+      year: yy,
+      month: mm,
+      shortLabel: `${NAMA_BULAN_SHORT[mm]} ${String(yy).slice(-2)}`,
+      fullLabel: `${NAMA_BULAN_FULL[mm]} ${yy}`
+    });
+  }
+
+  // Jika ke-12 bulan berada di tahun yang sama (Jan-Des), tampilkan nama bulan singkat saja
+  const allSameYear = list.every(m => m.year === tahunSekarang);
+  if (allSameYear) {
+    list.forEach(m => { m.shortLabel = NAMA_BULAN_SHORT[m.month]; });
+  }
+
+  return list;
+}
+
+async function fetchKwitansi12Bulan(dari, sampai) {
+  const allRows = [];
+  const batchSize = 1000;
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await db
+      .from('kwitansi')
+      .select('jumlah, tanggal, bulan')
+      .gte('tanggal', dari)
+      .lte('tanggal', sampai)
+      .order('tanggal', { ascending: true })
+      .range(from, from + batchSize - 1);
+
+    if (error) throw error;
+    if (!data || data.length === 0) break;
+
+    allRows.push(...data);
+    if (data.length < batchSize) break;
+    from += batchSize;
+  }
+
+  return allRows;
+}
+
+// ==========================================
 // REKAP KEUANGAN
 // ==========================================
 async function loadRekap() {
   const periode = document.getElementById('filter-rekap').value;
   const now     = new Date();
   const wib     = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+  const subtitleEl = document.getElementById('grafik-subtitle');
 
   let dari, sampai, labelPeriode;
 
@@ -198,38 +258,60 @@ async function loadRekap() {
     dari         = hari + 'T00:00:00+07:00';
     sampai       = hari + 'T23:59:59+07:00';
     labelPeriode = 'Hari Ini';
+    if (subtitleEl) subtitleEl.textContent = 'Tren pemasukan per jam (Hari Ini)';
   } else if (periode === 'mingguan') {
     const tglSampai = getHariIni();
     const tglDari   = new Date(wib);
-    tglDari.setDate(tglDari.getUTCDate() - 6);
+    tglDari.setUTCDate(tglDari.getUTCDate() - 6);
     const dd = String(tglDari.getUTCDate()).padStart(2, '0');
     const mm = String(tglDari.getUTCMonth() + 1).padStart(2, '0');
     const yy = tglDari.getUTCFullYear();
     dari         = `${yy}-${mm}-${dd}T00:00:00+07:00`;
     sampai       = tglSampai + 'T23:59:59+07:00';
     labelPeriode = '7 Hari Terakhir';
+    if (subtitleEl) subtitleEl.textContent = 'Tren pemasukan 7 hari terakhir';
   } else {
     const tahun = wib.getUTCFullYear();
     const bulan = String(wib.getUTCMonth() + 1).padStart(2, '0');
     dari         = `${tahun}-${bulan}-01T00:00:00+07:00`;
     sampai       = getHariIni() + 'T23:59:59+07:00';
     labelPeriode = 'Bulan Ini';
+    if (subtitleEl) subtitleEl.textContent = 'Tren pemasukan 12 bulan berjalan';
   }
 
   try {
-    const { data, error } = await db
+    const rekapQuery = db
       .from('kwitansi')
       .select('nomor, nama, layanan, jumlah, metode, petugas, posisi, tanggal')
       .gte('tanggal', dari)
       .lte('tanggal', sampai)
       .order('tanggal', { ascending: true });
 
-    if (error) throw error;
+    let transaksi = [];
+    let dataGrafik = [];
 
-    const transaksi = data || [];
-    const total     = transaksi.reduce((sum, d) => sum + (d.jumlah || 0), 0);
-    const jumlah    = transaksi.length;
-    const rata      = jumlah > 0 ? Math.round(total / jumlah) : 0;
+    if (periode === 'bulanan') {
+      const daftar12Bulan = getDaftar12BulanBerjalan(wib);
+      const dari12Bulan   = `${daftar12Bulan[0].key}-01T00:00:00+07:00`;
+
+      const [rekapRes, rows12Bulan] = await Promise.all([
+        rekapQuery,
+        fetchKwitansi12Bulan(dari12Bulan, sampai)
+      ]);
+
+      if (rekapRes.error) throw rekapRes.error;
+      transaksi  = rekapRes.data || [];
+      dataGrafik = rows12Bulan;
+    } else {
+      const { data, error } = await rekapQuery;
+      if (error) throw error;
+      transaksi  = data || [];
+      dataGrafik = transaksi;
+    }
+
+    const total  = transaksi.reduce((sum, d) => sum + (Number(d.jumlah) || 0), 0);
+    const jumlah = transaksi.length;
+    const rata   = jumlah > 0 ? Math.round(total / jumlah) : 0;
 
     document.getElementById('rekap-total').textContent  = formatRupiah(total);
     document.getElementById('rekap-jumlah').textContent = jumlah;
@@ -237,7 +319,7 @@ async function loadRekap() {
     document.getElementById('rekap-label').textContent  = `Total Pendapatan (${labelPeriode})`;
 
     renderTabelRekap(transaksi);
-    renderGrafik(transaksi, periode);
+    renderGrafik(dataGrafik, periode, wib);
 
   } catch (err) {
     console.error('Error rekap:', err);
@@ -277,7 +359,7 @@ function renderTabelRekap(data) {
 // ==========================================
 // RENDER GRAFIK
 // ==========================================
-function renderGrafik(data, periode) {
+function renderGrafik(data, periode, wibNow) {
   const canvas = document.getElementById('grafikPendapatan');
   const emptyState = document.getElementById('grafik-empty');
   if (!canvas || typeof Chart === 'undefined') return;
@@ -291,44 +373,84 @@ function renderGrafik(data, periode) {
     grafikInstance = null;
   }
 
-  const grupData = {};
+  let labels = [];
+  let values = [];
+  let tooltipTitles = null;
 
-  (data || []).forEach(d => {
-    if (!d.tanggal) return;
-    const tgl = new Date(d.tanggal);
-    if (isNaN(tgl.getTime())) return;
+  if (periode === 'bulanan') {
+    const wib = wibNow || getWibNow();
+    const daftar12Bulan = getDaftar12BulanBerjalan(wib);
+    const currentMonthKey = daftar12Bulan[daftar12Bulan.length - 1].key;
+    const totalPerBulan = {};
+    daftar12Bulan.forEach(m => { totalPerBulan[m.key] = 0; });
 
-    const wib = new Date(tgl.getTime() + (7 * 60 * 60 * 1000));
+    (data || []).forEach(d => {
+      let monthKey = null;
+      if (d.tanggal) {
+        const tgl = new Date(d.tanggal);
+        if (!isNaN(tgl.getTime())) {
+          const tglWib = new Date(tgl.getTime() + (7 * 60 * 60 * 1000));
+          monthKey = `${tglWib.getUTCFullYear()}-${String(tglWib.getUTCMonth() + 1).padStart(2, '0')}`;
+        }
+      }
+      if (!monthKey && d.bulan) {
+        monthKey = d.bulan;
+      }
+      if (monthKey && totalPerBulan[monthKey] !== undefined) {
+        totalPerBulan[monthKey] += (Number(d.jumlah) || 0);
+      }
+    });
 
-    let label;
-    if (periode === 'harian') {
-      label = String(wib.getUTCHours()).padStart(2, '0') + ':00';
-    } else if (periode === 'mingguan') {
-      label = tgl.toLocaleDateString('id-ID', {
-        weekday: 'short',
-        day: '2-digit',
-        month: 'short',
-        timeZone: 'Asia/Jakarta'
-      });
-    } else {
-      label = String(wib.getUTCDate()).padStart(2, '0') + '/' +
-              String(wib.getUTCMonth() + 1).padStart(2, '0');
+    // Hanya tampilkan bulan dalam 12 bulan berjalan yang memiliki data (> 0)
+    const bulanBerisi = daftar12Bulan.filter(m => totalPerBulan[m.key] > 0);
+
+    if (bulanBerisi.length === 0) {
+      if (emptyState) emptyState.style.display = 'flex';
+      return;
     }
 
-    grupData[label] = (grupData[label] || 0) + (Number(d.jumlah) || 0);
-  });
+    labels        = bulanBerisi.map(m => m.shortLabel);
+    tooltipTitles = bulanBerisi.map(m => m.fullLabel);
+    values        = bulanBerisi.map(m => totalPerBulan[m.key]);
+    var currentMonthIndex = bulanBerisi.findIndex(m => m.key === currentMonthKey);
+  } else {
+    const grupData = {};
 
-  const labels = Object.keys(grupData);
-  const values = Object.values(grupData);
+    (data || []).forEach(d => {
+      if (!d.tanggal) return;
+      const tgl = new Date(d.tanggal);
+      if (isNaN(tgl.getTime())) return;
 
-  if (labels.length === 0) {
-    if (emptyState) emptyState.style.display = 'flex';
-    return;
+      const wib = new Date(tgl.getTime() + (7 * 60 * 60 * 1000));
+
+      let label;
+      if (periode === 'harian') {
+        label = String(wib.getUTCHours()).padStart(2, '0') + ':00';
+      } else {
+        label = tgl.toLocaleDateString('id-ID', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          timeZone: 'Asia/Jakarta'
+        });
+      }
+
+      grupData[label] = (grupData[label] || 0) + (Number(d.jumlah) || 0);
+    });
+
+    labels = Object.keys(grupData);
+    values = Object.values(grupData);
+
+    if (labels.length === 0) {
+      if (emptyState) emptyState.style.display = 'flex';
+      return;
+    }
   }
 
   if (emptyState) emptyState.style.display = 'none';
 
   const ctx = canvas.getContext('2d');
+  const isBulanan = periode === 'bulanan';
 
   grafikInstance = new Chart(ctx, {
     type: 'bar',
@@ -340,16 +462,27 @@ function renderGrafik(data, periode) {
         backgroundColor: context => {
           const chart = context.chart;
           const { ctx: chartCtx, chartArea } = chart;
-          if (!chartArea) return 'rgba(2, 132, 199, 0.85)';
+          const isCurrentMonth = isBulanan && context.dataIndex === currentMonthIndex;
+          if (!chartArea) {
+            return isCurrentMonth ? 'rgba(13, 148, 136, 0.92)' : 'rgba(2, 132, 199, 0.85)';
+          }
           const grad = chartCtx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-          grad.addColorStop(0, 'rgba(2, 132, 199, 0.92)');
-          grad.addColorStop(1, 'rgba(13, 148, 136, 0.38)');
+          if (isCurrentMonth) {
+            grad.addColorStop(0, 'rgba(16, 185, 129, 0.96)');
+            grad.addColorStop(1, 'rgba(13, 148, 136, 0.45)');
+          } else {
+            grad.addColorStop(0, 'rgba(2, 132, 199, 0.92)');
+            grad.addColorStop(1, 'rgba(13, 148, 136, 0.32)');
+          }
           return grad;
         },
-        hoverBackgroundColor: 'rgba(2, 132, 199, 1)',
+        hoverBackgroundColor: context =>
+          isBulanan && context.dataIndex === currentMonthIndex
+            ? 'rgba(16, 185, 129, 1)'
+            : 'rgba(2, 132, 199, 1)',
         borderWidth: 0,
-        borderRadius: 8,
-        maxBarThickness: 46,
+        borderRadius: 6,
+        maxBarThickness: isBulanan ? 42 : 46,
       }]
     },
     options: {
@@ -365,6 +498,12 @@ function renderGrafik(data, periode) {
           cornerRadius: 10,
           displayColors: false,
           callbacks: {
+            title: items => {
+              if (tooltipTitles && items.length > 0) {
+                return tooltipTitles[items[0].dataIndex] || items[0].label;
+              }
+              return items[0]?.label || '';
+            },
             label: item => formatRupiah(item.raw || 0)
           }
         }
@@ -374,8 +513,10 @@ function renderGrafik(data, periode) {
           border: { display: false },
           grid: { display: false },
           ticks: {
+            autoSkip: false,
+            maxRotation: 0,
             color: '#64748b',
-            font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 }
+            font: { family: "'Plus Jakarta Sans', sans-serif", size: isBulanan ? 11 : 12 }
           }
         },
         y: {
@@ -388,7 +529,7 @@ function renderGrafik(data, periode) {
           ticks: {
             precision: 0,
             color: '#64748b',
-            font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 },
+            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 },
             callback: val => formatRupiah(val)
           }
         }

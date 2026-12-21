@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,362 +9,378 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://wfunrcpcbbespvkzzeeh.supabase.co" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=7">
-  <script>try{const u=JSON.parse(localStorage.getItem('user')||'null');if(u&&u.role)document.documentElement.dataset.role=u.role;}catch(e){}</script>
+  <script>try { const u = JSON.parse(localStorage.getItem('user') || 'null'); if (u && u.role) document.documentElement.dataset.role = u.role; } catch (e) { }</script>
 </head>
+
 <body>
 
-<!-- MODAL NOTIFIKASI BOOTSTRAP -->
-<div class="modal fade pkm-modal" id="popup-sukses" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div id="popup-accent" class="pkm-modal-accent accent-success"></div>
-      <div class="modal-header align-items-center">
-        <div class="d-flex align-items-center gap-3">
-          <div id="popup-icon-wrap" class="pkm-modal-icon icon-success">
-            <i id="popup-icon" class="bi bi-check-circle-fill"></i>
+  <!-- MODAL NOTIFIKASI BOOTSTRAP -->
+  <div class="modal fade pkm-modal" id="popup-sukses" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div id="popup-accent" class="pkm-modal-accent accent-success"></div>
+        <div class="modal-header align-items-center">
+          <div class="d-flex align-items-center gap-3">
+            <div id="popup-icon-wrap" class="pkm-modal-icon icon-success">
+              <i id="popup-icon" class="bi bi-check-circle-fill"></i>
+            </div>
+            <div>
+              <h5 class="modal-title fw-bold mb-0 fs-6" id="popup-title">Berhasil!</h5>
+              <div class="text-muted" style="font-size: 0.76rem;">UPTD Puskesmas Sukmajaya</div>
+            </div>
           </div>
-          <div>
-            <h5 class="modal-title fw-bold mb-0 fs-6" id="popup-title">Berhasil!</h5>
-            <div class="text-muted" style="font-size: 0.76rem;">UPTD Puskesmas Sukmajaya</div>
-          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-      </div>
-      <div class="modal-body">
-        <div class="pkm-modal-callout" id="popup-msg">Berhasil!</div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" id="btn-popup-ok" onclick="tutupPopup()" class="btn btn-pkm-primary px-4" data-bs-dismiss="modal">OK, Mengerti</button>
+        <div class="modal-body">
+          <div class="pkm-modal-callout" id="popup-msg">Berhasil!</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-popup-ok" onclick="tutupPopup()" class="btn btn-pkm-primary px-4"
+            data-bs-dismiss="modal">OK, Mengerti</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- MODAL KONFIRMASI HAPUS BOOTSTRAP -->
-<div class="modal fade pkm-modal" id="popup-hapus" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="pkm-modal-accent accent-danger"></div>
-      <div class="modal-header align-items-center">
-        <div class="d-flex align-items-center gap-3">
-          <div class="pkm-modal-icon icon-danger">
-            <i class="bi bi-trash3-fill"></i>
+  <!-- MODAL KONFIRMASI HAPUS BOOTSTRAP -->
+  <div class="modal fade pkm-modal" id="popup-hapus" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="pkm-modal-accent accent-danger"></div>
+        <div class="modal-header align-items-center">
+          <div class="d-flex align-items-center gap-3">
+            <div class="pkm-modal-icon icon-danger">
+              <i class="bi bi-trash3-fill"></i>
+            </div>
+            <div>
+              <h5 class="modal-title fw-bold mb-0 fs-6 text-danger" id="popup-hapus-title">Konfirmasi Hapus User</h5>
+              <div class="text-muted" style="font-size: 0.76rem;">Tindakan ini tidak dapat dibatalkan</div>
+            </div>
           </div>
-          <div>
-            <h5 class="modal-title fw-bold mb-0 fs-6 text-danger" id="popup-hapus-title">Konfirmasi Hapus User</h5>
-            <div class="text-muted" style="font-size: 0.76rem;">Tindakan ini tidak dapat dibatalkan</div>
-          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-      </div>
-      <div class="modal-body">
-        <div class="pkm-modal-callout callout-danger" id="popup-hapus-msg">Yakin ingin menghapus user ini?</div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" onclick="tutupPopupHapus()" class="btn btn-light border px-3" data-bs-dismiss="modal">Batal</button>
-        <button type="button" id="btn-hapus-ok" class="btn btn-danger px-4">
-          <i class="bi bi-trash3 me-1"></i>Ya, Hapus
-        </button>
+        <div class="modal-body">
+          <div class="pkm-modal-callout callout-danger" id="popup-hapus-msg">Yakin ingin menghapus user ini?</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="tutupPopupHapus()" class="btn btn-light border px-3"
+            data-bs-dismiss="modal">Batal</button>
+          <button type="button" id="btn-hapus-ok" class="btn btn-danger px-4">
+            <i class="bi bi-trash3 me-1"></i>Ya, Hapus
+          </button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<div class="app-shell">
-  <!-- SIDEBAR -->
-  <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
-    <div class="offcanvas-header d-lg-none border-bottom border-white border-opacity-10">
-      <div class="d-flex align-items-center gap-2">
-        <img src="images/logo.png" alt="Logo" width="34" height="34" class="bg-white rounded-3 p-1">
-        <span class="fw-bold text-white" id="sidebarMenuLabel">Puskesmas Sukmajaya</span>
-      </div>
-      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="Tutup"></button>
-    </div>
-
-    <div class="offcanvas-body d-flex flex-column p-0 h-100">
-      <a href="dashboard.html" class="sidebar-brand d-none d-lg-flex">
-        <img src="images/logo.png" alt="Logo UPTD Puskesmas Sukmajaya">
-        <div>
-          <div class="sidebar-brand-title">UPTD Puskesmas<br>Sukmajaya</div>
-          <div class="sidebar-brand-sub">Bekerja Sepenuh Hati</div>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="sidebarMenu"
+      aria-labelledby="sidebarMenuLabel">
+      <div class="offcanvas-header d-lg-none border-bottom border-white border-opacity-10">
+        <div class="d-flex align-items-center gap-2">
+          <img src="images/logo.png" alt="Logo" width="34" height="34" class="bg-white rounded-3 p-1">
+          <span class="fw-bold text-white" id="sidebarMenuLabel">Puskesmas Sukmajaya</span>
         </div>
-      </a>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+          data-bs-target="#sidebarMenu" aria-label="Tutup"></button>
+      </div>
 
-      <div class="sidebar-section-label">Menu Utama</div>
-      <nav class="sidebar-nav">
-        <a href="dashboard.html" class="sidebar-link">
-          <i class="bi bi-grid-1x2-fill"></i>
-          <span>Dashboard</span>
-        </a>
-        <a href="surat-sehat.html" id="menu-surat-sehat" class="sidebar-link">
-          <i class="bi bi-file-earmark-medical-fill"></i>
-          <span>Surat Sehat</span>
-        </a>
-        <a href="surat-sakit.html" id="menu-surat-sakit" class="sidebar-link">
-          <i class="bi bi-clipboard2-pulse-fill"></i>
-          <span>Surat Sakit</span>
-        </a>
-        <a href="kwitansi.html" id="menu-kwitansi" class="sidebar-link">
-          <i class="bi bi-receipt-cutoff"></i>
-          <span>Kwitansi</span>
-        </a>
-        <a href="laporan.html" class="sidebar-link">
-          <i class="bi bi-bar-chart-line-fill"></i>
-          <span>Laporan</span>
-        </a>
-        <a href="users.html" id="menu-user" class="sidebar-link active">
-          <i class="bi bi-people-fill"></i>
-          <span>Manajemen Users</span>
-        </a>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="sidebar-footer-card">
-          <div class="d-flex align-items-center gap-2 mb-1">
-            <i class="bi bi-shield-check text-info"></i>
-            <span class="fw-semibold">Sistem Pendaftaran</span>
+      <div class="offcanvas-body d-flex flex-column p-0 h-100">
+        <a href="dashboard.html" class="sidebar-brand d-none d-lg-flex">
+          <img src="images/logo.png" alt="Logo UPTD Puskesmas Sukmajaya">
+          <div>
+            <div class="sidebar-brand-title">UPTD Puskesmas<br>Sukmajaya</div>
+            <div class="sidebar-brand-sub">Bekerja Sepenuh Hati</div>
           </div>
-          <div class="text-white-50" style="font-size: 0.72rem;">
-            Administrasi Surat &amp; Kasir Terpadu
-          </div>
-        </div>
-      </div>
-    </div>
-  </aside>
+        </a>
 
-  <!-- MAIN WRAPPER -->
-  <div class="app-main-wrapper d-flex flex-column min-vh-100">
-    <header class="app-topbar">
-      <div class="d-flex align-items-center gap-3">
-        <button class="btn btn-light border d-lg-none px-2 py-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Buka Menu">
-          <i class="bi bi-list fs-4"></i>
-        </button>
-        <div>
-          <h1 class="topbar-title">Manajemen User</h1>
-          <div class="topbar-subtitle d-none d-sm-block">Kelola akun admin, petugas, dan pimpinan</div>
-        </div>
-      </div>
+        <div class="sidebar-section-label">Menu Utama</div>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" class="sidebar-link">
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="surat-sehat.html" id="menu-surat-sehat" class="sidebar-link">
+            <i class="bi bi-file-earmark-medical-fill"></i>
+            <span>Surat Sehat</span>
+          </a>
+          <a href="surat-sakit.html" id="menu-surat-sakit" class="sidebar-link">
+            <i class="bi bi-clipboard2-pulse-fill"></i>
+            <span>Surat Sakit</span>
+          </a>
+          <a href="kwitansi.html" id="menu-kwitansi" class="sidebar-link">
+            <i class="bi bi-receipt-cutoff"></i>
+            <span>Kwitansi</span>
+          </a>
+          <a href="laporan.html" class="sidebar-link">
+            <i class="bi bi-bar-chart-line-fill"></i>
+            <span>Laporan</span>
+          </a>
+          <a href="users.html" id="menu-user" class="sidebar-link active">
+            <i class="bi bi-people-fill"></i>
+            <span>Manajemen Users</span>
+          </a>
+        </nav>
 
-      <div class="d-flex align-items-center gap-2">
-        <span id="nama-user" class="user-pill"></span>
-        <button onclick="logout()" class="btn-logout-modern">
-          <i class="bi bi-box-arrow-right"></i>
-          <span class="d-none d-sm-inline">Logout</span>
-        </button>
-      </div>
-    </header>
-
-    <main class="app-content">
-      <!-- NAVIGASI TAB MANAJEMEN USER -->
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <ul class="nav nav-pills pkm-nav-tabs" id="usersTab" role="tablist">
-          <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="tab-kelola-user" data-bs-toggle="pill" data-bs-target="#pane-kelola-user" type="button" role="tab" aria-controls="pane-kelola-user" aria-selected="true">
-              <i class="bi bi-people-fill"></i>
-              <span>Kelola User</span>
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button class="nav-link" id="tab-live-user" data-bs-toggle="pill" data-bs-target="#pane-live-user" type="button" role="tab" aria-controls="pane-live-user" aria-selected="false">
-              <span class="live-dot"></span>
-              <span>User Live Aktif</span>
-              <span id="badge-live-count" class="badge bg-success-subtle text-success-emphasis ms-1">0</span>
-            </button>
-          </li>
-        </ul>
-
-        <div id="live-conn-status" class="live-status-pill is-connecting">
-          <span class="spinner-border spinner-border-sm" style="width:12px;height:12px;" role="status" aria-hidden="true"></span>
-          <span>Menghubungkan Realtime...</span>
-        </div>
-      </div>
-
-      <div class="tab-content" id="usersTabContent">
-        <!-- TAB 1: KELOLA USER -->
-        <div class="tab-pane fade show active" id="pane-kelola-user" role="tabpanel" aria-labelledby="tab-kelola-user">
-          <!-- FORM TAMBAH USER -->
-          <div class="modern-card mb-4">
-            <div class="modern-card-header">
-              <div class="d-flex align-items-center gap-2">
-                <span class="section-title-icon icon-soft-indigo"><i class="bi bi-person-plus-fill"></i></span>
-                <div>
-                  <h2 class="mb-0 fs-6 fw-bold">Tambah / Edit User</h2>
-                  <div class="text-muted" style="font-size: 0.76rem;">Kolom bertanda * wajib diisi</div>
-                </div>
-              </div>
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-card">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i class="bi bi-shield-check text-info"></i>
+              <span class="fw-semibold">Sistem Pendaftaran</span>
             </div>
-
-            <div class="modern-card-body">
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label for="nama" class="form-label">Nama Lengkap *</label>
-                  <input type="text" id="nama" class="form-control" placeholder="Nama lengkap">
-                </div>
-                <div class="col-md-6">
-                  <label for="username-baru" class="form-label">Username *</label>
-                  <input type="text" id="username-baru" class="form-control" placeholder="Username untuk login">
-                </div>
-
-                <div class="col-sm-6 col-xl-4">
-                  <label for="password-baru" class="form-label">Password *</label>
-                  <input type="password" id="password-baru" class="form-control" placeholder="Password">
-                </div>
-                <div class="col-sm-6 col-xl-4">
-                  <label for="role" class="form-label">Role *</label>
-                  <select id="role" class="form-select">
-                    <option value="petugas">Petugas</option>
-                    <option value="admin">Admin</option>
-                    <option value="pimpinan">Pimpinan</option>
-                  </select>
-                </div>
-                <div class="col-12 col-xl-4">
-                  <label for="nama-dokter-user" class="form-label">Nama Dokter (opsional)</label>
-                  <input type="text" id="nama-dokter-user" class="form-control" placeholder="Kosongkan jika bukan dokter">
-                </div>
-              </div>
-
-              <div class="form-actions-bar">
-                <button onclick="resetFormUser()" class="btn btn-outline-secondary px-4">
-                  <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-                </button>
-                <button id="btn-simpan" onclick="simpanUser()" class="btn btn-pkm-primary px-4">
-                  <i class="bi bi-save me-1"></i>Simpan User
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- TABEL USER -->
-          <div class="modern-card">
-            <div class="modern-card-header">
-              <div class="d-flex align-items-center gap-2">
-                <span class="section-title-icon icon-soft-blue"><i class="bi bi-people-fill"></i></span>
-                <div>
-                  <h2 class="mb-0 fs-6 fw-bold">Daftar User</h2>
-                  <div class="text-muted" style="font-size: 0.76rem;">Seluruh akun terdaftar pada sistem beserta status online</div>
-                </div>
-              </div>
-            </div>
-            <div class="table-scroll">
-              <table class="table table-hover modern-table">
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Nama</th>
-                    <th>Username</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                    <th>Aktivitas Terakhir</th>
-                    <th>Akun Dibuat</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="tabel-users"></tbody>
-              </table>
+            <div class="text-white-50" style="font-size: 0.72rem;">
+              Administrasi Surat &amp; Kasir Terpadu
             </div>
           </div>
         </div>
+      </div>
+    </aside>
 
-        <!-- TAB 2: USER LIVE AKTIF -->
-        <div class="tab-pane fade" id="pane-live-user" role="tabpanel" aria-labelledby="tab-live-user">
-          <!-- RINGKASAN USER ONLINE & AKTIF HARI INI -->
-          <div class="row g-3 mb-4">
-            <div class="col-md-4">
-              <div class="stat-card accent-green">
-                <div class="d-flex align-items-center justify-content-between gap-3">
-                  <div>
-                    <p class="stat-label mt-0 mb-1">Online Realtime Sekarang</p>
-                    <h3 class="stat-value text-success" id="live-total">0</h3>
-                  </div>
-                  <div class="stat-icon icon-soft-green">
-                    <i class="bi bi-broadcast"></i>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <div class="stat-card accent-blue">
-                <div class="d-flex align-items-center justify-content-between gap-3">
-                  <div>
-                    <p class="stat-label mt-0 mb-1">User Aktif Hari Ini</p>
-                    <h3 class="stat-value" id="live-today">0</h3>
-                  </div>
-                  <div class="stat-icon icon-soft-blue">
-                    <i class="bi bi-person-check-fill"></i>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <div class="stat-card accent-indigo">
-                <div class="d-flex align-items-center justify-content-between gap-3">
-                  <div>
-                    <p class="stat-label mt-0 mb-1">Total Dokumen Hari Ini</p>
-                    <h3 class="stat-value" id="live-docs">0</h3>
-                  </div>
-                  <div class="stat-icon icon-soft-indigo">
-                    <i class="bi bi-file-earmark-check-fill"></i>
-                  </div>
-                </div>
-              </div>
-            </div>
+    <!-- MAIN WRAPPER -->
+    <div class="app-main-wrapper d-flex flex-column min-vh-100">
+      <header class="app-topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-light border d-lg-none px-2 py-1" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Buka Menu">
+            <i class="bi bi-list fs-4"></i>
+          </button>
+          <div>
+            <h1 class="topbar-title">Manajemen User</h1>
+            <div class="topbar-subtitle d-none d-sm-block">Kelola akun admin, petugas, dan pimpinan</div>
           </div>
+        </div>
 
-          <!-- TABEL MONITORING LIVE -->
-          <div class="modern-card">
-            <div class="modern-card-header">
-              <div class="d-flex align-items-center gap-2">
-                <span class="section-title-icon icon-soft-green"><i class="bi bi-activity"></i></span>
-                <div>
-                  <h2 class="mb-0 fs-6 fw-bold">Monitoring User Aktif (Live &amp; Hari Ini)</h2>
-                  <div class="text-muted" style="font-size: 0.76rem;">Menggabungkan status online real-time dan aktivitas input kwitansi/surat hari ini</div>
-                </div>
-              </div>
-              <button type="button" onclick="refreshLiveMonitoring()" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-clockwise me-1"></i>Refresh Data
+        <div class="d-flex align-items-center gap-2">
+          <span id="nama-user" class="user-pill"></span>
+          <button onclick="logout()" class="btn-logout-modern">
+            <i class="bi bi-box-arrow-right"></i>
+            <span class="d-none d-sm-inline">Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- NAVIGASI TAB MANAJEMEN USER -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <ul class="nav nav-pills pkm-nav-tabs" id="usersTab" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="tab-kelola-user" data-bs-toggle="pill"
+                data-bs-target="#pane-kelola-user" type="button" role="tab" aria-controls="pane-kelola-user"
+                aria-selected="true">
+                <i class="bi bi-people-fill"></i>
+                <span>Kelola User</span>
               </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="tab-live-user" data-bs-toggle="pill" data-bs-target="#pane-live-user"
+                type="button" role="tab" aria-controls="pane-live-user" aria-selected="false">
+                <span class="live-dot"></span>
+                <span>User Live Aktif</span>
+                <span id="badge-live-count" class="badge bg-success-subtle text-success-emphasis ms-1">0</span>
+              </button>
+            </li>
+          </ul>
+
+          <div id="live-conn-status" class="live-status-pill is-connecting">
+            <span class="spinner-border spinner-border-sm" style="width:12px;height:12px;" role="status"
+              aria-hidden="true"></span>
+            <span>Menghubungkan Realtime...</span>
+          </div>
+        </div>
+
+        <div class="tab-content" id="usersTabContent">
+          <!-- TAB 1: KELOLA USER -->
+          <div class="tab-pane fade show active" id="pane-kelola-user" role="tabpanel"
+            aria-labelledby="tab-kelola-user">
+            <!-- FORM TAMBAH USER -->
+            <div class="modern-card mb-4">
+              <div class="modern-card-header">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="section-title-icon icon-soft-indigo"><i class="bi bi-person-plus-fill"></i></span>
+                  <div>
+                    <h2 class="mb-0 fs-6 fw-bold">Tambah / Edit User</h2>
+                    <div class="text-muted" style="font-size: 0.76rem;">Kolom bertanda * wajib diisi</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="modern-card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="nama" class="form-label">Nama Lengkap *</label>
+                    <input type="text" id="nama" class="form-control" placeholder="Nama lengkap">
+                  </div>
+                  <div class="col-md-6">
+                    <label for="username-baru" class="form-label">Username *</label>
+                    <input type="text" id="username-baru" class="form-control" placeholder="Username untuk login">
+                  </div>
+
+                  <div class="col-sm-6 col-xl-4">
+                    <label for="password-baru" class="form-label">Password *</label>
+                    <input type="password" id="password-baru" class="form-control" placeholder="Password">
+                  </div>
+                  <div class="col-sm-6 col-xl-4">
+                    <label for="role" class="form-label">Role *</label>
+                    <select id="role" class="form-select">
+                      <option value="petugas">Petugas</option>
+                      <option value="admin">Admin</option>
+                      <option value="pimpinan">Pimpinan</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-xl-4">
+                    <label for="nama-dokter-user" class="form-label">Nama Dokter (opsional)</label>
+                    <input type="text" id="nama-dokter-user" class="form-control"
+                      placeholder="Kosongkan jika bukan dokter">
+                  </div>
+                </div>
+
+                <div class="form-actions-bar">
+                  <button onclick="resetFormUser()" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                  </button>
+                  <button id="btn-simpan" onclick="simpanUser()" class="btn btn-pkm-primary px-4">
+                    <i class="bi bi-save me-1"></i>Simpan User
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div class="table-scroll">
-              <table class="table table-hover modern-table">
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>User</th>
-                    <th>Role</th>
-                    <th>Posisi Tugas</th>
-                    <th>Aktivitas / Halaman</th>
-                    <th>Aktivitas Terakhir</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody id="tabel-live-users">
-                  <tr>
-                    <td colspan="7" class="text-center text-muted py-4">
-                      Memuat status user aktif...
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <!-- TABEL USER -->
+            <div class="modern-card">
+              <div class="modern-card-header">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="section-title-icon icon-soft-blue"><i class="bi bi-people-fill"></i></span>
+                  <div>
+                    <h2 class="mb-0 fs-6 fw-bold">Daftar User</h2>
+                    <div class="text-muted" style="font-size: 0.76rem;">Seluruh akun terdaftar pada sistem beserta
+                      status online</div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="table table-hover modern-table">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>Nama</th>
+                      <th>Username</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th>Aktivitas Terakhir</th>
+                      <th>Akun Dibuat</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabel-users"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: USER LIVE AKTIF -->
+          <div class="tab-pane fade" id="pane-live-user" role="tabpanel" aria-labelledby="tab-live-user">
+            <!-- RINGKASAN USER ONLINE & AKTIF HARI INI -->
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <div class="stat-card accent-green">
+                  <div class="d-flex align-items-center justify-content-between gap-3">
+                    <div>
+                      <p class="stat-label mt-0 mb-1">Online Realtime Sekarang</p>
+                      <h3 class="stat-value text-success" id="live-total">0</h3>
+                    </div>
+                    <div class="stat-icon icon-soft-green">
+                      <i class="bi bi-broadcast"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="stat-card accent-blue">
+                  <div class="d-flex align-items-center justify-content-between gap-3">
+                    <div>
+                      <p class="stat-label mt-0 mb-1">User Aktif Hari Ini</p>
+                      <h3 class="stat-value" id="live-today">0</h3>
+                    </div>
+                    <div class="stat-icon icon-soft-blue">
+                      <i class="bi bi-person-check-fill"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="stat-card accent-indigo">
+                  <div class="d-flex align-items-center justify-content-between gap-3">
+                    <div>
+                      <p class="stat-label mt-0 mb-1">Total Dokumen Hari Ini</p>
+                      <h3 class="stat-value" id="live-docs">0</h3>
+                    </div>
+                    <div class="stat-icon icon-soft-indigo">
+                      <i class="bi bi-file-earmark-check-fill"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TABEL MONITORING LIVE -->
+            <div class="modern-card">
+              <div class="modern-card-header">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="section-title-icon icon-soft-green"><i class="bi bi-activity"></i></span>
+                  <div>
+                    <h2 class="mb-0 fs-6 fw-bold">Monitoring User Aktif (Live &amp; Hari Ini)</h2>
+                    <div class="text-muted" style="font-size: 0.76rem;">Menggabungkan status online real-time dan
+                      aktivitas input kwitansi/surat hari ini</div>
+                  </div>
+                </div>
+                <button type="button" onclick="refreshLiveMonitoring()" class="btn btn-outline-secondary btn-sm">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Refresh Data
+                </button>
+              </div>
+
+              <div class="table-scroll">
+                <table class="table table-hover modern-table">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>User</th>
+                      <th>Role</th>
+                      <th>Posisi Tugas</th>
+                      <th>Aktivitas / Halaman</th>
+                      <th>Aktivitas Terakhir</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabel-live-users">
+                    <tr>
+                      <td colspan="7" class="text-center text-muted py-4">
+                        Memuat status user aktif...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase.js?v=4"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/nomor.js?v=8"></script>
-<script src="js/users.js?v=7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js?v=4"></script>
+  <script src="js/app.js?v=8"></script>
+  <script src="js/nomor.js?v=8"></script>
+  <script src="js/users.js?v=7"></script>
 </body>
+
 </html>
