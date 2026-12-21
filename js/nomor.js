@@ -88,16 +88,18 @@ function resetForm() {
   if (pesanSukses) pesanSukses.style.display = 'none';
 }
 
-async function logout() {
+async function logout(reason) {
   try {
     if (typeof untrackPresence === 'function') {
       await untrackPresence();
     }
   } catch (e) {}
   sessionStorage.removeItem('pkm_online_at');
+  localStorage.removeItem('pkm_last_activity');
   localStorage.removeItem('isLogin');
   localStorage.removeItem('user');
-  window.location.href = 'index.html';
+  const suffix = reason === 'idle' ? '?reason=idle' : '';
+  window.location.href = 'index.html' + suffix;
 }
 
 function ensureToastContainer() {
@@ -364,6 +366,12 @@ function initPage() {
     return false;
   }
 
+  // Cek apakah sesi sudah kadaluarsa (> 30 menit tanpa aktivitas)
+  if (isSessionIdleExpired()) {
+    logout('idle');
+    return false;
+  }
+
   const role = user.role;
   document.documentElement.dataset.role = role || '';
 
@@ -401,11 +409,100 @@ function initPage() {
     if (menuUser) menuUser.style.display = 'none';
   }
 
+  // Aktifkan auto-logout 30 menit tanpa aktivitas
+  initIdleAutoLogout();
+
   // Aktifkan pelacakan Realtime Presence (user live online)
   initRealtimePresence(user);
 
   return true;
 } // ← tutup initPage
+
+// ==========================================
+// AUTO-LOGOUT OTOMATIS 30 MENIT TANPA AKTIVITAS
+// ==========================================
+const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 menit
+const IDLE_WARN_MS    = 29 * 60 * 1000; // peringatan di menit ke-29
+const IDLE_STORAGE_KEY = 'pkm_last_activity';
+
+let _idleMonitorStarted = false;
+let _idleWarnShown      = false;
+let _lastActivityWrite  = 0;
+
+function getLastActivityTime() {
+  const raw = Number(localStorage.getItem(IDLE_STORAGE_KEY));
+  return Number.isFinite(raw) && raw > 0 ? raw : Date.now();
+}
+
+function isSessionIdleExpired() {
+  const raw = Number(localStorage.getItem(IDLE_STORAGE_KEY));
+  if (!Number.isFinite(raw) || raw <= 0) return false;
+  return (Date.now() - raw) >= IDLE_TIMEOUT_MS;
+}
+
+function recordUserActivity(force = false) {
+  if (!force && isSessionIdleExpired()) {
+    logout('idle');
+    return;
+  }
+  const now = Date.now();
+  if (!force && (now - _lastActivityWrite) < 5000) return;
+  _lastActivityWrite = now;
+  _idleWarnShown = false;
+  try {
+    localStorage.setItem(IDLE_STORAGE_KEY, String(now));
+  } catch (e) {}
+}
+
+function checkIdleTimeout() {
+  if (!getUser()) return;
+  const elapsed = Date.now() - getLastActivityTime();
+
+  if (elapsed >= IDLE_TIMEOUT_MS) {
+    logout('idle');
+    return;
+  }
+
+  if (elapsed >= IDLE_WARN_MS && !_idleWarnShown) {
+    _idleWarnShown = true;
+    tampilkanPopup(
+      'Sesi akan logout otomatis dalam 1 menit karena tidak ada aktivitas. Gerakkan mouse atau tekan tombol untuk tetap masuk.',
+      'warning',
+      'Sesi Hampir Berakhir'
+    );
+  }
+}
+
+function initIdleAutoLogout() {
+  if (_idleMonitorStarted) return;
+  _idleMonitorStarted = true;
+
+  // Catat waktu aktivitas awal halaman ini
+  recordUserActivity(true);
+
+  const activityEvents = [
+    'mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click', 'input', 'change'
+  ];
+  activityEvents.forEach(evt => {
+    window.addEventListener(evt, () => recordUserActivity(false), { passive: true });
+  });
+
+  // Sinkronisasi antar tab: jika tab lain logout atau aktif, ikut ter-update
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'user' && !e.newValue) {
+      window.location.href = 'index.html';
+    } else if (e.key === IDLE_STORAGE_KEY) {
+      _idleWarnShown = false;
+    }
+  });
+
+  // Cek berkala setiap 15 detik + saat tab/komputer bangun dari sleep
+  setInterval(checkIdleTimeout, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkIdleTimeout();
+  });
+  window.addEventListener('focus', checkIdleTimeout);
+}
 
 // ==========================================
 // SUPABASE REALTIME PRESENCE (USER LIVE AKTIF)

@@ -35,10 +35,13 @@ function getNamaUser() {
 }
 
 // Logout
-function logout() {
+function logout(reason) {
   localStorage.removeItem('user');
   localStorage.removeItem('isLogin');
-  window.location.href = 'index.html';
+  localStorage.removeItem('pkm_last_activity');
+  sessionStorage.removeItem('pkm_online_at');
+  const suffix = reason === 'idle' ? '?reason=idle' : '';
+  window.location.href = 'index.html' + suffix;
 }
 
 // Toast modern untuk halaman Login
@@ -132,8 +135,9 @@ async function login() {
       return;
     }
 
-    // Simpan profil user tanpa password ke localStorage
+    // Simpan profil user tanpa password ke localStorage & catat aktivitas awal
     setUser({ ...data, posisi });
+    localStorage.setItem('pkm_last_activity', String(Date.now()));
     window.location.href = 'dashboard.html';
 
   } catch (err) {
@@ -152,3 +156,18 @@ document.addEventListener('keydown', function(e) {
     login();
   }
 });
+
+// Tampilkan pesan jika baru saja logout otomatis karena idle 30 menit
+(function cekPesanIdleLogout() {
+  if (!document.getElementById('username')) return;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('reason') === 'idle') {
+    tampilkanLoginNotif(
+      'Sesi Anda berakhir otomatis karena tidak ada aktivitas selama 30 menit. Silakan login kembali.',
+      'warning'
+    );
+    try {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } catch (e) {}
+  }
+})();
